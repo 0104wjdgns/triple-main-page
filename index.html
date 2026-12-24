@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>웹 발제문 — 에고너츠 · 철학의 별 · 리더스클럽</title>
+  <meta name="description" content="에고너츠, 철학의 별, 타우마제인 리더스클럽의 웹 발제문을 한 장에 모았어요" />
+  <meta name="theme-color" content="#f6f0e6" />
+  <!-- 휴대폰의 강제 다크 모드가 QR 색을 뒤집지 않게 한다 -->
+  <meta name="color-scheme" content="only light" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="웹 발제문" />
+  <meta property="og:title" content="웹 발제문 — 에고너츠 · 철학의 별 · 리더스클럽" />
+  <meta property="og:description" content="세 모임의 웹 발제문을 한 장에 모았어요. 링크마다 QR 코드가 있어요" />
+  <meta property="og:url" content="https://triple-main-page.vercel.app/" />
+  <meta property="og:image" content="https://triple-main-page.vercel.app/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- 발제문으로 넘어갈 때 기다림이 짧도록 세 주소에 미리 이어 둔다 -->
+  <link rel="preconnect" href="https://egonuts-stack-app.vercel.app" />
+  <link rel="preconnect" href="https://planet-of-philosophy-kr.vercel.app" />
+  <link rel="preconnect" href="https://thaumazein-readersclub.vercel.app" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/hub.css" />
+</head>
+<body>
+  <header class="mast">
+    <h1>웹 발제문</h1>
+    <button class="qr-btn" type="button" data-qr="hub" aria-label="이 페이지의 QR 코드 띄우기"><span>QR</span></button>
+  </header>
+
+  <nav class="tabs" aria-label="모임"></nav>
+  <main class="fold"></main>
+
+  <noscript>
+    <ul class="plain">
+      <li><a href="https://egonuts-stack-app.vercel.app/">에고너츠</a></li>
+      <li><a href="https://planet-of-philosophy-kr.vercel.app/">철학의 별</a></li>
+      <li><a href="https://thaumazein-readersclub.vercel.app/">타우마제인 리더스클럽</a></li>
+    </ul>
+  </noscript>
+
+  <!-- QR 화면: 링크마다 같은 틀을 채워 쓴다 (hub.js) -->
+  <dialog class="show" aria-labelledby="show-title">
+    <button class="show-close" type="button">닫기</button>
+    <div class="show-in">
+      <div class="show-text">
+        <p class="show-eyebrow"></p>
+        <div class="show-obj" aria-hidden="true"></div>
+        <h2 class="show-title" id="show-title"></h2>
+        <hr />
+        <p class="show-core"></p>
+      </div>
+      <div class="show-side">
+        <div class="paper">
+          <div class="paper-qr"><img alt="" width="1000" height="1000" /></div>
+          <a class="paper-url"></a>
+          <i class="paper-fold" aria-hidden="true"></i>
+        </div>
+        <div class="show-actions">
+          <button type="button" data-do="card">카드로 저장</button>
+          <button type="button" data-do="qr">QR만 저장</button>
+          <button type="button" data-do="copy">링크 복사</button>
+        </div>
+        <p class="show-say" role="status"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="assets/rounds.js" defer></script>
+  <script src="assets/qr.js" defer></script>
+  <script src="assets/draw.js" defer></script>
+  <script src="assets/card.js" defer></script>
+  <script src="assets/sync.js" defer></script>
+  <script src="assets/hub.js" defer></script>
+</body>
+</html>
