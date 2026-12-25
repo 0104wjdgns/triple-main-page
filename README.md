@@ -15,7 +15,7 @@ https://triple-main-page.vercel.app/
 ## 새 회차가 생기면
 
 **할 일이 없다.** 평소처럼 그 모임의 첫 화면(루트 `index.html`) 목록에 한 줄을 넣고 올리면, 이 페이지가 열릴 때 목록을 읽어 저절로 더한다.
-색 · 그림 · 핵심 질문은 그 회차 폴더의 `round.json`에서 읽는다 (`colors.main` · `colors.point` · `object.strokes` · `intro.coreQuestionLines` · `date`).
+그림 · 핵심 질문은 그 회차 폴더의 `round.json`에서 읽는다 (`object.strokes` · `intro.coreQuestionLines` · `date`).
 
 `round.json`이 없거나 직접 다듬고 싶을 때만 `assets/rounds.js`에 적는다. 거기 적은 값이 먼저다.
 
@@ -23,8 +23,8 @@ https://triple-main-page.vercel.app/
 
 | 주소 | 하는 일 |
 |---|---|
-| `/` | 세 모임 목록. 휴대폰은 2주 안에 모임이 있는 폭부터 보인다 |
-| `/#egonuts` · `/#planet` · `/#readers` | 휴대폰에서 그 모임 폭부터 |
+| `/` | 세 모임 목록. 휴대폰은 2주 안에 모임이 있는 모임부터 보인다 |
+| `/#egonuts` · `/#planet` · `/#readers` | 휴대폰에서 그 모임부터 |
 | `/?qr=egonuts/on-avoidance` | 그 회차의 QR 화면을 바로 띄운다. 모임에서 화면에 띄워 둘 때 쓴다 |
 | `/?qr=planet` · `/?qr=hub` | 모임 목차 · 이 페이지의 QR |
 
@@ -44,15 +44,15 @@ https://triple-main-page.vercel.app/
 
 ```
 index.html          틀 (머리글 · 탭 · QR 화면)
-assets/rounds.js    모임과 회차 목록, 모임 색  ← 내용은 여기
-assets/hub.css      디자인
-assets/hub.js       목록 그리기 · 폭 넘기기 · QR 화면 · 저장
+assets/rounds.js    모임과 회차 목록  ← 내용은 여기
+assets/hub.css      디자인과 색
+assets/hub.js       목록 그리기 · 모임 넘기기 · QR 화면 · 저장
 assets/qr.js        QR 만들기 (외부 서비스 없음)
 assets/card.js      저장용 QR 카드 1080×1350
 assets/strip.js     맨 위 데이뉴스 띠 (news/latest.json을 읽는다)
-assets/draw.js      회차 그림(여섯 획)과 색 계산
+assets/draw.js      회차 그림(여섯 획)
 assets/sync.js      세 목차를 읽어 새 회차 더하기
-assets/logo-*.png   로고 (투명 바탕 한 색 — 화면에서 모임 색으로 물든다)
+assets/logo-*.png   로고 (투명 바탕 한 색 — 화면에서 먹색으로 물든다)
 og.png · icon-180.png   카톡 미리보기 · 휴대폰 홈 화면 아이콘 (tools/og.js로 다시 만든다)
 ```
 

@@ -1,8 +1,7 @@
 /* ============================================================
-   웹 발제문 메인 — 세 모임의 목차를 세 폭으로 접은 한 장
-   - 넓은 화면: 세 폭이 나란히. 처음 열면 양옆 폭이 펼쳐진다.
-   - 휴대폰:    한 폭씩 넘긴다. 접힌 자국을 따라 넘어가며 종이색이 바뀐다.
-   - 링크를 누르면 그 회차의 점이 표지색으로 번지며 넘어간다.
+   웹 발제문 메인: 세 모임의 발제문을 한 전시실에
+   - 넓은 화면: 다가오는 회차 한 점이 크게 걸리고, 아래에 세 모임의 목록. 회차에 마우스를 올리면 걸린 것이 그 회차로 바뀐다.
+   - 휴대폰:    한 모임씩 넘긴다. 모임마다 한 점씩 걸린다.
    - 모든 링크에 QR 화면. 주소 끝에 ?qr=모임/회차 가 붙어, 그 주소를 열면 QR이 바로 뜬다.
    ============================================================ */
 (function () {
@@ -11,7 +10,7 @@
   const $ = function (s, r) { return (r || document).querySelector(s); };
   const root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const wide = matchMedia("(min-width: 960px)");
+  const wide = matchMedia("(min-width: 1100px)");
   const store = {
     get: function (k) { try { return sessionStorage.getItem(k) || localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v, once) { try { (once ? sessionStorage : localStorage).setItem(k, v); } catch (e) { /* 저장이 막힌 기기 */ } }
@@ -50,64 +49,76 @@
     const up = g.rounds.filter(soon);
     return up.length ? up[up.length - 1] : g.rounds[0];
   }
-
   function qrBtn(id, label) {
-    return el("button", { class: "qr-btn", type: "button", "data-qr": id, "aria-label": label }, [el("span", { text: "QR" })]);
+    return el("button", { class: "qr-btn", type: "button", "data-qr": id, "aria-label": label, text: "QR" });
   }
-  function row(g, r, i) {
-    const s = soon(r);
-    const li = el("li", { class: "row", vars: { a: r.a || g.theme.a, b: r.b || g.theme.b, i: i } }, [
+  // "내일 12.26" · "2026.12.06"
+  function dateOf(r) { const s = soon(r); return s ? s + " " + r.date.slice(5) : r.date || ""; }
+  // 제목은 쉼표에서 먼저 줄이 바뀐다
+  function phrases(s) { return s.split(/(?:, )/).map(function (p, i, all) { return el("span", { class: "ph", text: i < all.length - 1 ? p + ", " : p }); }); }
+  function lines(r) { return (r.core || []).map(function (l) { return el("span", { text: l + " " }); }); }
+
+  function row(g, r) {
+    const li = el("li", { class: "row" + (soon(r) ? " is-soon" : "") }, [
       el("a", { class: "go", href: url(g, r) }, [
-        el("i", { class: "dot", "aria-hidden": "true" }),
-        el("span", { class: "txt" }, [
-          el("span", { class: "t", text: r.title }),
-          el("span", { class: "d" }, s ? [el("b", { text: s }), " " + r.date.slice(5)] : [r.date || ""])
-        ])
+        el("span", { class: "t", text: r.title }),
+        el("span", { class: "d", text: dateOf(r) })
       ]),
       qrBtn(idOf(g, r), "「" + r.title + "」 QR 코드 띄우기")
     ]);
     li.round = r;
     return li;
   }
-  function panel(g, gi) {
-    const t = g.theme;
-    const sec = el("section", { class: "panel", "aria-labelledby": g.id + "-name", vars: { paper: t.paper, ink: t.ink, soft: t.soft, line: t.line, accent: t.accent, g: gi } }, [
+  function fill(g) {
+    const ul = $(".list", g.el);
+    ul.replaceChildren.apply(ul, g.rounds.map(function (r) { return row(g, r); }));
+    return ul;
+  }
+  function panel(g) {
+    g.el = el("section", { class: "panel", "aria-labelledby": g.id + "-name" }, [
       el("div", { class: "leaf" }, [
-        el("a", { class: "home", href: g.home, tabindex: "-1", "aria-hidden": "true" }, [el("i", { class: "logo", vars: { logo: "url(" + new URL(g.logo, location.href).href + ")" } })]),
-        el("div", { class: "name" }, [
+        el("div", { class: "head" }, [
+          el("i", { class: "logo", "aria-hidden": "true", vars: { logo: "url(" + new URL(g.logo, location.href).href + ")" } }),
           el("h2", { id: g.id + "-name" }, [el("a", { href: g.home, text: g.name })]),
           qrBtn(g.id, g.name + " 목차 QR 코드 띄우기")
         ]),
-        el("p", { class: "lede" }, sentences(g.lede).map(function (s) { return el("span", { text: s }); })),
-        el("ul", { class: "list" }, g.rounds.map(function (r, i) { return row(g, r, i); })),
-        el("div", { class: "stage", "aria-hidden": "true" }, [el("p", { class: "stage-q" }), el("div", { class: "stage-obj" })])
+        el("div", { class: "art", "aria-hidden": "true" }, [el("p", { class: "core" }), el("div", { class: "art-obj" })]),
+        el("ul", { class: "list" })
       ])
     ]);
-    g.el = sec;
-    return sec;
+    fill(g); hang(g);
+    return g.el;
   }
-
-  // 목록 아래 그림 자리: 고른 회차의 여섯 획과 핵심 질문
-  function stage(g, r, draw) {
-    if (!r || g.on === r) return;
-    g.on = r;
-    const obj = $(".stage-obj", g.el), q = $(".stage-q", g.el), has = !!r.strokes;
-    const paper = g.theme.paper;
-    obj.replaceChildren();
-    obj.style.setProperty("--pen", D.toward(r.a || g.theme.a, "#000000", paper, 4.5));
-    obj.style.setProperty("--last", D.toward(r.last || r.b || g.theme.b, r.a || g.theme.a, paper, 2.6));
-    if (has) obj.append(D.svg(r.strokes, { draw: draw && !calm.matches, delay: draw === "late" ? 0.95 : 0, step: 0.13, dur: 0.75 }));
-    q.replaceChildren.apply(q, (r.core || []).map(function (l) { return el("span", { text: l + " " }); }));
-    flow(g);
-    if (draw === true && !calm.matches) q.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 480, easing: "cubic-bezier(.2,.7,.2,1)" });
+  // 휴대폰: 모임마다 거는 한 점
+  function hang(g) {
+    const r = next(g), q = $(".core", g.el), obj = $(".art-obj", g.el);
+    q.replaceChildren.apply(q, lines(r));
+    obj.replaceChildren.apply(obj, r.strokes ? [D.svg(r.strokes)] : []);
   }
-
   // 핵심 질문은 표지에 적힌 줄대로. 폭이 좁아 한 줄이라도 넘치면 이어서 흐르게 한다
-  function flow(g) {
-    const q = $(".stage-q", g.el);
-    q.classList.remove("flow");
-    const one = parseFloat(getComputedStyle(q).lineHeight) * 1.5;
-    q.classList.toggle("flow", Array.from(q.children).some(function (s) { return s.offsetHeight > one; }));
+  function flow() {
+    document.querySelectorAll(".core, .feature-q").forEach(function (q) {
+      q.classList.remove("flow");
+      const one = parseFloat(getComputedStyle(q).lineHeight) * 1.5;
+      q.classList.toggle("flow", Array.from(q.children).some(function (s) { return s.offsetHeight > one; }));
+    });
+  }
+
+  // 넓은 화면: 크게 거는 한 점. 세 모임을 통틀어 가장 가까운 회차부터
+  const feature = $(".feature");
+  function show1(g, r, draw) {
+    if (feature.round === r) return;
+    feature.round = r; feature.hidden = false; feature.href = url(g, r);
+    $(".feature-t").replaceChildren.apply($(".feature-t"), phrases(r.title));
+    $(".feature-d").textContent = [g.name].concat(dateOf(r) || []).join(", ");
+    $(".feature-q").replaceChildren.apply($(".feature-q"), lines(r));
+    $(".feature-obj").replaceChildren.apply($(".feature-obj"), r.strokes ? [D.svg(r.strokes, { draw: draw && !calm.matches, step: 0.12, dur: 0.8 })] : []);
+    flow();
+  }
+  function nearest() {
+    const all = G.map(function (g) { return { g: g, r: next(g) }; }).filter(function (x) { return x.r; });
+    const away = function (x) { const n = daysTo(x.r.date); return n == null ? 1e6 : n >= 0 ? n : 1e3 - n; };   // 다가오는 날이 먼저, 그다음 최근에 지난 날
+    return all.sort(function (a, b) { return away(a) - away(b); })[0];
   }
 
   function draw() {
@@ -119,28 +130,12 @@
      2. 폭 넘기기 (휴대폰)
      ============================================================ */
   let at = -1;
-  const themeMeta = $('meta[name="theme-color"]');
   const leaves = function () { return G.map(function (g) { return $(".leaf", g.el); }); };
 
   function turn() {
     if (wide.matches) return;
-    const w = fold.clientWidth || 1, p = Math.max(0, Math.min(G.length - 1, fold.scrollLeft / w));
-    const i = Math.min(G.length - 2, Math.floor(p)), f = p - i;
-    const blend = function (k) { return D.mix(G[i].theme[k], G[i + 1].theme[k], f); };
-    root.style.setProperty("--sky", blend("paper"));
-    root.style.setProperty("--ink", blend("ink"));
-    root.style.setProperty("--soft", blend("soft"));
-    root.style.setProperty("--line", blend("line"));
-    root.style.setProperty("--accent", blend("accent"));
+    const p = Math.max(0, Math.min(G.length - 1, fold.scrollLeft / (fold.clientWidth || 1)));
     root.style.setProperty("--at", p.toFixed(4));
-    themeMeta.content = blend("paper");
-    leaves().forEach(function (leaf, k) {
-      const d = p - k, turning = Math.abs(d) > 0.002 && Math.abs(d) < 1 && !calm.matches;
-      leaf.style.transformOrigin = d > 0 ? "100% 50%" : "0% 50%";
-      leaf.style.transform = turning ? "perspective(1500px) rotateY(" + (d * 30).toFixed(2) + "deg)" : "";
-      leaf.style.setProperty("--shade", turning ? Math.sin(Math.abs(d) * Math.PI).toFixed(3) : 0);
-      leaf.classList.toggle("from-left", d > 0);
-    });
     if (Math.round(p) !== at) settle(Math.round(p));
   }
   function settle(i) {
@@ -150,7 +145,6 @@
       if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
     });
     store.set("triple-at", G[i].id); store.set("triple-now", G[i].id, true);
-    fit();
   }
   function fit() {                                              // 높이는 지금 보는 폭에 맞춘다
     fold.style.height = wide.matches || at < 0 ? "" : leaves()[at].offsetHeight + "px";
@@ -158,22 +152,16 @@
   function toPanel(i, smooth) {
     if (wide.matches) return;
     fold.scrollTo({ left: i * fold.clientWidth, behavior: smooth && !calm.matches ? "smooth" : "auto" });
-    const top = $(".mast").offsetHeight;                        // 탭이 붙어 있는 동안 tabs.offsetTop은 스크롤만큼 늘어나 쓸 수 없다
+    const top = $(".strip").offsetHeight + $(".mast").offsetHeight; // 탭이 붙어 있는 동안 tabs.offsetTop은 스크롤만큼 늘어나 쓸 수 없다
     if (scrollY > top) scrollTo({ top: top, behavior: smooth && !calm.matches ? "smooth" : "auto" });
   }
   function layout() {
-    G.forEach(flow);
-    if (wide.matches) {
-      ["--sky", "--ink", "--soft", "--line", "--accent"].forEach(function (k) { root.style.removeProperty(k); });
-      leaves().forEach(function (l) { l.style.transform = ""; l.style.setProperty("--shade", 0); });
-      themeMeta.content = G[0].theme.paper;
-      fit();
-    } else {
-      toPanel(Math.max(0, at), false);
-      turn(); fit();
-    }
+    flow();
+    if (wide.matches) { fit(); return; }
+    toPanel(Math.max(0, at), false);
+    turn(); fit();
   }
-  // 처음 보여 줄 폭: 주소의 #모임 → (발제문에서 돌아왔으면) 방금 보던 곳 → 2주 안에 모임이 있는 곳 → 지난번에 보던 곳
+  // 처음 보여 줄 모임: 주소의 #모임 → (발제문에서 돌아왔으면) 방금 보던 곳 → 2주 안에 모임이 있는 곳 → 지난번에 보던 곳
   function first() {
     const at = function (id) { return G.findIndex(function (g) { return g.id === id; }); };
     const named = at(location.hash.slice(1)), left = at(store.get("triple-now"));
@@ -189,31 +177,15 @@
   }
 
   /* ============================================================
-     3. 넘어가기 — 점이 표지색으로 번진다
+     3. 넘어가기: 노란 벽이 잠깐 비친다
      ============================================================ */
-  function flood(li, href) {
-    const g = G.find(function (x) { return x.el.contains(li); }), r = li.round;
-    const b = $(".dot", li).getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
-    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const t = D.tones(r.a || g.theme.a, r.b || g.theme.b);
-    const f = el("div", { class: "flood", "aria-hidden": "true", vars: { main: t.main, deep: t.deep, glow: t.glow, point: t.point } }, [title(el("p"), r)]);
+  function flood(name, href) {
+    const f = el("div", { class: "flood", "aria-hidden": "true" }, [el("p", { text: name })]);
     document.body.append(f);
-    f.animate([{ clipPath: "circle(6px at " + x + "px " + y + "px)" }, { clipPath: "circle(" + far + "px at " + x + "px " + y + "px)" }],
-      { duration: 520, easing: "cubic-bezier(.6,.05,.25,1)", fill: "both" });
-    setTimeout(function () { location.href = href; }, 380);
+    setTimeout(function () { location.href = href; }, 300);
     setTimeout(function () { f.remove(); }, 9000);              // 넘어가기를 멈췄을 때 화면이 덮인 채로 남지 않게
   }
   addEventListener("pageshow", function (e) { if (e.persisted) document.querySelectorAll(".flood").forEach(function (f) { f.remove(); }); });
-
-  // 제목에서 낱말 하나만 서브색 (없으면 마지막 낱말)
-  function hiOf(r) { return r.hi || r.title.trim().split(" ").pop(); }
-  function title(node, r) {
-    const hi = r.hi === "" ? "" : hiOf(r), i = hi ? r.title.lastIndexOf(hi) : -1;
-    node.replaceChildren();
-    if (i < 0) node.append(r.title);
-    else node.append(r.title.slice(0, i), el("em", { text: hi }), r.title.slice(i + hi.length));
-    return node;
-  }
 
   /* ============================================================
      4. QR 화면
@@ -228,32 +200,27 @@
 
   function find(id) {
     if (id === "hub") {
-      return { id: id, eyebrow: G.map(function (g) { return g.tab; }).join(" · "), title: SELF.title, hi: "", url: location.origin + location.pathname, core: SELF.core,
-        a: SELF.a, b: SELF.b, strokes: SELF.strokes, eye: G.map(function (g) { return g.theme.accent; }), logos: G.map(function (g) { return g.logo; }), file: SELF.title };   // QR의 세 눈 = 세 모임
+      return { id: id, from: G.map(function (g) { return g.tab; }).join(", "), date: "", title: SELF.title, url: location.origin + location.pathname, core: SELF.core,
+        strokes: SELF.strokes, logos: G.map(function (g) { return g.logo; }), file: SELF.title };
     }
     const g = G.find(function (x) { return id === x.id || id.indexOf(x.id + "/") === 0; });
     if (!g) return null;
-    if (id === g.id) return { id: id, eyebrow: "웹 발제문 목차", title: g.name, hi: "", url: g.home, core: sentences(g.lede), a: g.theme.a, b: g.theme.b, logos: [g.logo], file: g.name };
+    if (id === g.id) return { id: id, from: "웹 발제문 목차", date: "", title: g.name, url: g.home, core: sentences(g.lede), logos: [g.logo], file: g.name };
     const r = g.rounds.find(function (x) { return idOf(g, x) === id; });
-    return r && { id: id, eyebrow: g.name + (r.date ? " · " + r.date : ""), title: r.title, hi: hiOf(r), url: url(g, r), core: r.core || [], a: r.a || g.theme.a, b: r.b || g.theme.b, last: r.last,
-      strokes: r.strokes, logos: [g.logo], file: g.name + "_" + r.title };
+    return r && { id: id, from: g.name, date: r.date || "", title: r.title, url: url(g, r), core: r.core || [], strokes: r.strokes, logos: [g.logo], file: g.name + "_" + r.title };
   }
 
   function open(id, from) {
     const it = find(id);
     if (!it || show.open) return false;
     now = it; opener = from || null;
-    it.tone = D.tones(it.a, it.b, it.last);
-    it.eye = it.eye || it.tone.eye;
     it.qr = window.HubQR.encode(it.url);
-    Object.keys(it.tone).forEach(function (k) { show.style.setProperty("--" + k, it.tone[k]); });
-
-    $(".show-eyebrow").replaceChildren.apply($(".show-eyebrow"), it.eyebrow.split(/( · )/).map(function (s) { return el("span", { class: s === " · " ? "sep" : null, text: s }); }));
-    title($(".show-title"), it);
+    $(".show-from").textContent = [it.from].concat(it.date || []).join(", ");
+    $(".show-title").replaceChildren.apply($(".show-title"), phrases(it.title));
     $(".show-text").classList.toggle("long", it.title.length > 12);
     $(".show-core").replaceChildren.apply($(".show-core"), it.core.map(function (l) { return el("span", { text: l }); }));
     $(".show-obj").replaceChildren.apply($(".show-obj"), it.strokes
-      ? [D.svg(it.strokes, { draw: !calm.matches, delay: 0.25, step: 0.2, dur: 0.8 })]
+      ? [D.svg(it.strokes, { draw: !calm.matches, delay: 0.2, step: 0.16, dur: 0.7 })]
       : it.logos.map(function (l) { return el("i", { class: "logo", vars: { logo: "url(" + new URL(l, location.href).href + ")" } }); }));
     const a = $(".paper-url");
     a.href = it.url;                                            // 주소는 첫 / 앞에서만 줄이 바뀐다
@@ -261,7 +228,7 @@
     say.textContent = "";
 
     img.alt = it.title + "(으)로 가는 QR 코드";
-    img.src = window.HubQR.canvas(it.qr, { px: 1000, quiet: 2, ink: it.tone.main, eye: it.eye, paper: "#fffcf7" }).toDataURL("image/png");
+    img.src = window.HubQR.canvas(it.qr, { px: 1000, quiet: 2, ink: D.color("ink"), paper: D.color("wall") }).toDataURL("image/png");
 
     show.classList.remove("closing");
     show.showModal();
@@ -274,7 +241,7 @@
 
   // 점이 가운데에서부터 잉크처럼 번져 QR이 된다. 끝나면 저장할 수 있는 이미지로 바뀐다
   function ink(it) {
-    const box = $(".paper-qr"), mine = ++job;
+    const box = $(".paper-qr"), mine = ++job, tone = D.color("ink");
     box.querySelectorAll("canvas").forEach(function (c) { c.remove(); });
     img.style.opacity = "";
     if (calm.matches) return;
@@ -288,7 +255,7 @@
     (function frame(t) {
       if (mine !== job) return;
       const k = Math.max(0, t - t0) / 760;
-      window.HubQR.canvas(it.qr, { canvas: cv, px: 520, quiet: 2, ink: it.tone.main, eye: it.eye,
+      window.HubQR.canvas(it.qr, { canvas: cv, px: 520, quiet: 2, ink: tone,
         reveal: function (x, y) { return Math.max(0, Math.min(1, (k - (Math.hypot(x - mid, y - mid) / (mid * 1.42)) * 0.62 - seed(x, y) * 0.14) / 0.24)); } });
       if (k < 1) requestAnimationFrame(frame); else end();
     })(performance.now());
@@ -326,7 +293,7 @@
     if (id && !show.open) { if (open(id)) pushed = true; } else if (!id) shut();
   });
   show.addEventListener("cancel", function (e) { e.preventDefault(); dismiss(); });
-  show.addEventListener("click", function (e) { if (e.target === show || e.target.classList.contains("show-in")) dismiss(); });
+  show.addEventListener("click", function (e) { if (e.target === show) dismiss(); });
   $(".show-close").addEventListener("click", dismiss);
 
   /* ---------- 저장 · 복사 ---------- */
@@ -370,7 +337,7 @@
       return;
     }
     if (b.dataset.do === "qr") save(window.HubQR.canvas(now.qr, { px: 1200, quiet: 4, ink: "#000000", paper: "#ffffff" }), now.file + "_QR");
-    else window.HubCard.make({ eyebrow: now.eyebrow, title: now.title, hi: now.hi, url: bare(now.url), logos: now.logos, strokes: now.strokes, tone: now.tone, eye: now.eye }, now.qr).then(function (cv) { return save(cv, now.file + "_QR카드"); });
+    else window.HubCard.make({ from: now.from, date: now.date, title: now.title, url: bare(now.url), logos: now.logos, strokes: now.strokes }, now.qr).then(function (cv) { return save(cv, now.file + "_QR카드"); });
   });
 
   /* ============================================================
@@ -381,37 +348,41 @@
     if (q) { ask(q.dataset.qr, q); return; }
     const tab = e.target.closest(".tabs a");
     if (tab) { e.preventDefault(); toPanel(Array.prototype.indexOf.call(tabs.children, tab), true); return; }
-    const go = e.target.closest(".go");
+    const go = e.target.closest(".go, .feature");
     if (go && !e.defaultPrevented && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && !calm.matches) {
       e.preventDefault();
-      flood(go.closest(".row"), go.href);
+      flood((go.closest(".row") || go).round.title, go.href);
     }
   });
-  // 회차에 마우스를 올리거나 초점이 가면 아래 그림이 그 회차로 바뀐다
+  // 회차에 마우스를 올리거나 초점이 가면 크게 걸린 것이 그 회차로 바뀐다
   let hoverT = 0;
   const peek = function (e) {
     const li = e.target.closest && e.target.closest(".row");
-    if (!li) return;
+    if (!li || !wide.matches) return;
     clearTimeout(hoverT);
-    hoverT = setTimeout(function () { stage(G.find(function (g) { return g.el.contains(li); }), li.round, true); }, 70);
+    hoverT = setTimeout(function () { show1(G.find(function (g) { return g.el.contains(li); }), li.round, true); }, 90);
   };
   fold.addEventListener("pointerover", function (e) { if (e.pointerType === "mouse") peek(e); });
   fold.addEventListener("focusin", peek);
 
   window.HubSync.recall(G);
   draw();
-  const fresh = !store.get("triple-seen") && !calm.matches;   // 펼쳐지는 장면은 한 번 열 때 한 번만
-  root.classList.add(fresh ? "enter" : "instant");
+  const best = nearest(), fresh = !store.get("triple-seen");    // 그림이 그려지는 장면은 한 번 열 때 한 번만
   store.set("triple-seen", "1", true);
-  G.forEach(function (g) { stage(g, next(g), fresh && "late"); });
+  if (best) show1(best.g, best.r, fresh);
   at = first();
   layout();
   settle(wide.matches ? at : Math.round(fold.scrollLeft / (fold.clientWidth || 1)));
 
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { G.forEach(flow); fit(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { flow(); fit(); });
   addEventListener("hashchange", function () { const i = G.findIndex(function (g) { return "#" + g.id === location.hash; }); if (i >= 0) toPanel(i, true); });
-  let raf = 0;
-  fold.addEventListener("scroll", function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(turn); }, { passive: true });
+  let raf = 0, still = 0;
+  fold.addEventListener("scroll", function () {
+    if (wide.matches) return;
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(turn);
+    fold.style.height = "";                                     // 넘기는 동안에는 긴 쪽이 잘리지 않게 두고, 멈추면 맞춘다
+    clearTimeout(still); still = setTimeout(fit, 160);
+  }, { passive: true });
   wide.addEventListener("change", layout);
   let lastW = innerWidth;
   addEventListener("resize", function () { if (innerWidth !== lastW) { lastW = innerWidth; layout(); } else fit(); });
@@ -423,14 +394,11 @@
   // 첫 화면이 다 뜬 뒤 목차를 읽어 새 회차를 더한다
   const later = window.requestIdleCallback || function (f) { setTimeout(f, 600); };
   later(function () {
-    window.HubSync.run(G, function (g, added) {
-      const ul = $(".list", g.el);
-      ul.replaceChildren.apply(ul, g.rounds.map(function (r, i) {
-        const li = row(g, r, i);
-        if (added.indexOf(r) >= 0) li.classList.add("added");
-        return li;
-      }));
-      g.on = null; stage(g, next(g), true); fit();
+    window.HubSync.run(G, function (g) {
+      fill(g); hang(g);
+      const b = nearest();
+      if (b) show1(b.g, b.r, false);
+      flow(); fit();
     }).then(function () {
       if (waiting && !show.open && !open(asked)) history.replaceState(null, "", base());
     });

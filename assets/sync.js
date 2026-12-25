@@ -1,7 +1,7 @@
 /* ============================================================
    새 회차 저절로 받아 오기
    - 세 모임의 목차 페이지를 읽어, rounds.js에 없는 회차가 있으면 목록에 더한다.
-   - 색 · 그림 · 핵심 질문은 그 회차 폴더의 round.json에서 읽는다. 없으면 모임 색으로 보여 준다.
+   - 그림 · 핵심 질문은 그 회차 폴더의 round.json에서 읽는다.
    - 한 번 찾은 회차는 이 기기에 적어 두어 다음엔 바로 보인다.
    - 목차를 읽지 못해도(인터넷 · 주소 문제) 아무 일도 일어나지 않는다. rounds.js에 적힌 회차는 지우지 않는다.
    ============================================================ */
@@ -10,7 +10,6 @@
   const KEEP = "triple-found";
 
   const text = function (n) { return n ? n.textContent.replace(/\s+/g, " ").trim() : ""; };
-  const isHex = function (v) { return /^#[0-9a-f]{6}$/i.test(v || ""); };
   const pad = function (v) { return String(v).padStart(2, "0"); };
 
   function get(url) {
@@ -20,7 +19,7 @@
       .finally(function () { clearTimeout(t); });
   }
 
-  // 목차 한 장 → [{ path, title, date, a, b }]
+  // 목차 한 장 → [{ path, title, date }]
   function read(html, home) {
     const doc = new DOMParser().parseFromString(html, "text/html"), out = [];
     doc.querySelectorAll("li").forEach(function (li) {
@@ -31,13 +30,10 @@
       if (!link) return;
       const title = text(link.querySelector(".t, b, .title") || link);
       if (!title) return;
-      const style = link.getAttribute("style") || "";
-      const color = function (k) { const m = new RegExp("--" + k + "\\s*:\\s*(#[0-9a-f]{6})", "i").exec(style); return m ? m[1] : null; };
       out.push({
         path: new URL(link.getAttribute("href"), home).pathname.slice(1),
         title: title,
-        date: when(text(li.querySelector(".d, .month, time")), li),
-        a: color("a"), b: color("b")
+        date: when(text(li.querySelector(".d, .month, time")), li)
       });
     });
     return out;
@@ -50,12 +46,10 @@
     return from ? (+m[1] >= +from[2] ? +from[1] : +from[1] + 1) + "." + pad(m[1]) : "";
   }
 
-  // round.json에서 색 · 그림 · 핵심 질문을 더한다. 모양이 맞는 값만 받는다
+  // round.json에서 그림 · 핵심 질문을 더한다. 모양이 맞는 값만 받는다
   function enrich(r, home) {
     return get(new URL(r.path.replace(/\/?$/, "/") + "round.json", home)).then(function (x) { return x.json(); }).then(function (j) {
-      const c = j.colors || {}, s = j.object && j.object.strokes, q = j.intro && j.intro.coreQuestionLines;
-      if (!r.a && isHex(c.main)) r.a = c.main;
-      if (!r.b && isHex(c.point)) r.b = c.point;
+      const s = j.object && j.object.strokes, q = j.intro && j.intro.coreQuestionLines;
       if (/^\d{4}\.\d{2}\.\d{2}$/.test(j.date || "")) r.date = j.date;
       if (Array.isArray(s) && s.length === 6 && s.every(function (d) { return typeof d === "string" && /^[MLHVCSQTAZmlhvcsqtaz0-9\s.,+-]+$/.test(d); })) r.strokes = s;
       if (Array.isArray(q)) r.core = q.filter(function (l) { return typeof l === "string"; }).slice(0, 5);
