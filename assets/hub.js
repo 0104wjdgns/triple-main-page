@@ -1,7 +1,8 @@
 /* ============================================================
    웹 발제문 메인: 세 모임의 발제문을 한 전시실에
-   - 넓은 화면: 위에는 다가오는 회차의 제목과 질문, 아래에는 세 모임의 목록. 회차에 마우스를 올리면 위가 그 회차로 바뀐다.
-   - 휴대폰:    한 모임씩 넘긴다. 모임마다 한 점씩 걸리고, 처음 넘겨 볼 때 그림이 한 번 그려진다.
+   - 회차 카드 하나(card)를 어디서나 쓴다: 제목, 날짜, 핵심 질문, 「발제문 열기」와 QR, 작은 그림.
+   - 넓은 화면: 위에는 다가오는 회차의 카드, 아래에는 세 모임의 목록. 회차에 마우스를 올리면 위가 그 회차로 바뀌고, 벗어나면 돌아온다.
+   - 휴대폰:    한 모임씩 넘긴다. 모임마다 카드 한 장과 목록, 그 아래에 모임 첫 화면과 목차 QR.
    - 모든 링크에 QR 화면. 주소 끝에 ?qr=모임/회차 가 붙어, 그 주소를 열면 QR이 바로 뜬다.
    ============================================================ */
 (function () {
@@ -45,90 +46,114 @@
     const n = daysTo(r.date);
     return n == null || n < 0 || n > 14 ? "" : n === 0 ? "오늘" : n === 1 ? "내일" : "D-" + n;
   }
-  function next(g) {                                            // 다가오는 모임, 없으면 가장 최근
-    const up = g.rounds.filter(soon);
-    return up.length ? up[up.length - 1] : g.rounds[0];
+  const ahead = function (r) { const n = daysTo(r.date); return n != null && n >= 0; };
+  function next(g) {                                            // 오늘부터 가장 가까운 모임, 없으면 가장 최근에 지난 모임
+    return g.rounds.filter(ahead).sort(function (a, b) { return daysTo(a.date) - daysTo(b.date); })[0] || g.rounds[0];
   }
-  function qrBtn(id, label) {
-    return el("button", { class: "qr-btn", type: "button", "data-qr": id, "aria-label": label, text: "QR" });
+  function dayName(date) {                                      // "2026.12.26" → "토"
+    const m = /^(\d{4})\.(\d{1,2})\.(\d{1,2})$/.exec(date || "");
+    return m ? "일월화수목금토"[new Date(Date.UTC(m[1], m[2] - 1, m[3])).getUTCDay()] : "";
   }
-  // "내일 12.26" · "2026.12.06"
-  function dateOf(r) { const s = soon(r); return s ? s + " " + r.date.slice(5) : r.date || ""; }
-  // 크게 걸 때: "내일 12.26" · "지난 모임 2026.12.12" · "다음 모임 2027.01.24"
+  // "내일 12.26 토" · "01.24 일" · "12.06" · "10월". 열 달이 넘게 떨어진 날에만 해를 적는다
+  function dateOf(r) {
+    const p = (r.date || "").split("."), n = daysTo(r.date);
+    if (p.length < 2) return r.date || "";
+    const now = new Date(), far = Math.abs(n == null ? ((now.getFullYear() - p[0]) * 12 + now.getMonth() + 1 - p[1]) * 30 : n) > 300;
+    if (p.length === 2) return far ? r.date : Number(p[1]) + "월";
+    return [soon(r), far ? r.date : p[1] + "." + p[2], n >= 0 ? dayName(r.date) : ""].filter(Boolean).join(" ");
+  }
+  // 카드에서: "내일 12.26 토" · "다음 모임 01.24 일" · "지난 모임 12.12"
   function stateOf(r) {
     const n = daysTo(r.date);
-    return n == null || soon(r) ? dateOf(r) : (n < 0 ? "지난 모임 " : "다음 모임 ") + r.date;
+    return (n == null || soon(r) ? "" : n < 0 ? "지난 모임 " : "다음 모임 ") + dateOf(r);
   }
+  function qrBtn(id, label, word) {
+    return el("button", { class: "qr-btn", type: "button", "data-qr": id, "aria-label": label }, [word && word + " ", el("span", { class: "qr", text: "QR" })]);
+  }
+  const qrName = function (g, r) { return g.name + " 「" + r.title + "」 QR 코드 띄우기"; };
   // 제목은 쉼표에서 먼저 줄이 바뀐다
   function phrases(s) { return s.split(/(?:, )/).map(function (p, i, all) { return el("span", { class: "ph", text: i < all.length - 1 ? p + ", " : p }); }); }
-  function lines(r) { return (r.core || []).map(function (l) { return el("span", { text: l + " " }); }); }
+  function put(n, kids) { n.replaceChildren.apply(n, kids); return n; }
 
-  function row(g, r) {
-    const li = el("li", { class: "row" + (soon(r) ? " is-soon" : "") }, [
+  const MANY = 6;                                               // 모임마다 먼저 보이는 회차 수
+  function row(g, r, i) {
+    const li = el("li", { class: "row" + (ahead(r) ? " is-soon" : "") + (r.review ? " has-review" : ""), hidden: i >= MANY && !g.all ? "" : null }, [
       el("a", { class: "go", href: url(g, r) }, [
         el("span", { class: "t", text: r.title }),
         el("span", { class: "d", text: dateOf(r) })
       ]),
-      r.review && el("a", { class: "review", href: r.review, target: "_blank", rel: "noopener", "aria-label": "「" + r.title + "」 활동 후기, 새 창", text: "활동 후기" }),
-      qrBtn(idOf(g, r), "「" + r.title + "」 QR 코드 띄우기")
+      r.review && el("a", { class: "review", href: r.review, target: "_blank", rel: "noopener", "aria-label": "「" + r.title + "」 활동 후기 (새 창)", text: "활동 후기 (새 창)" }),
+      qrBtn(idOf(g, r), qrName(g, r))
     ]);
     li.round = r;
     return li;
   }
   function fill(g) {
-    const ul = $(".list", g.el);
-    ul.replaceChildren.apply(ul, g.rounds.map(function (r) { return row(g, r); }));
-    return ul;
+    const ul = $(".list", g.el), rest = g.rounds.length - MANY;
+    put(ul, g.rounds.map(function (r, i) { return row(g, r, i); }));
+    if (rest > 0 && !g.all) ul.append(el("li", { class: "more" }, [el("button", { type: "button", text: "지난 발제문 " + rest + "개 더 보기" })]));
   }
-  function panel(g) {
-    g.el = el("section", { class: "panel", "aria-labelledby": g.id + "-name" }, [
-      el("div", { class: "leaf" }, [
-        el("div", { class: "head" }, [
-          el("i", { class: "logo", "aria-hidden": "true", vars: { logo: "url(" + new URL(g.logo, location.href).href + ")" } }),
-          el("h2", { id: g.id + "-name" }, [el("a", { href: g.home, text: g.name })]),
-          qrBtn(g.id, g.name + " 목차 QR 코드 띄우기")
-        ]),
-        el("a", { class: "art" }, [
-          el("span", { class: "core" }),
-          el("span", { class: "art-d" }),
-          el("span", { class: "open", text: "발제문 열기" }),
-          el("span", { class: "art-obj", "aria-hidden": "true" })
-        ]),
-        el("ul", { class: "list" })
-      ])
+
+  // 회차 카드. 휴대폰은 모임마다 한 장, 넓은 화면은 위쪽에 한 장
+  function card(at) {
+    return el("div", at, [
+      el("div", { class: "card-text" }, [
+        el("h2", { class: "card-t" }, [el("a", { class: "card-go" })]),
+        el("p", { class: "card-d" }),
+        el("p", { class: "card-q" }),
+        el("p", { class: "card-act" }, [el("span", { class: "open", "aria-hidden": "true", text: "발제문 열기" }), qrBtn("", "")])
+      ]),
+      el("div", { class: "card-obj", "aria-hidden": "true" })
     ]);
-    fill(g); hang(g);
-    return g.el;
   }
-  // 휴대폰: 모임마다 거는 한 점
-  function hang(g, draw) {
-    const r = next(g), a = $(".art", g.el);
-    a.round = r; a.href = url(g, r); a.setAttribute("aria-label", r.title + ", " + stateOf(r) + ", 발제문 열기");
-    $(".core", a).replaceChildren.apply($(".core", a), lines(r));
-    $(".art-d", a).textContent = stateOf(r);
-    $(".art-obj", a).replaceChildren.apply($(".art-obj", a), r.strokes ? [D.svg(r.strokes, { draw: draw, step: 0.12, dur: 0.7 })] : []);
+  function hang(n, g, r, o) {
+    const a = $(".card-go", n), q = $(".qr-btn", n);
+    n.round = r; a.href = url(g, r);
+    put(a, phrases(r.title));
+    $(".card-t", n).classList.toggle("long", r.title.length > 14);
+    put($(".card-d", n), [
+      el("span", { class: ahead(r) ? "near" : "", text: (o.club ? [g.name] : []).concat(stateOf(r) || []).join(", ") }),
+      o.last && !ahead(r) && el("span", { class: "none", text: " 다음 발제문은 아직 올라오지 않았어요." })
+    ].filter(Boolean));
+    put($(".card-q", n), (r.core || []).map(function (l) { return el("span", { text: l + " " }); }));
+    put($(".card-obj", n), r.strokes ? [D.svg(r.strokes, { draw: o.draw && !calm.matches, step: 0.12, dur: 0.7 })] : []);
+    q.dataset.qr = idOf(g, r); q.setAttribute("aria-label", qrName(g, r));
+    flow($(".card-q", n));
   }
   // 핵심 질문은 표지에 적힌 줄대로. 폭이 좁아 한 줄이라도 넘치면 이어서 흐르게 한다
-  function flow() {
-    document.querySelectorAll(".core, .feature-q").forEach(function (q) {
-      q.classList.remove("flow");
-      const one = parseFloat(getComputedStyle(q).lineHeight) * 1.5;
-      q.classList.toggle("flow", Array.from(q.children).some(function (s) { return s.offsetHeight > one; }));
-    });
+  function flow(q) {
+    q.classList.remove("flow");
+    const one = parseFloat(getComputedStyle(q).lineHeight) * 1.5;
+    q.classList.toggle("flow", Array.from(q.children).some(function (s) { return s.offsetHeight > one; }));
+  }
+  const reflow = function () { document.querySelectorAll(".card-q").forEach(flow); };
+
+  function panel(g) {
+    g.card = card({ class: "card" });
+    g.head = el("div", { class: "head" }, [
+      el("i", { class: "logo", "aria-hidden": "true", vars: { logo: "url(" + new URL(g.logo, location.href).href + ")" } }),
+      el("h2", { id: g.id + "-name", text: g.name }),
+      el("p", { class: "head-act" }, [
+        el("a", { class: "link", href: g.home, "aria-label": g.name + " 첫 화면", text: "첫 화면" }),
+        qrBtn(g.id, g.name + " 목차 QR 코드 띄우기", "목차")
+      ])
+    ]);
+    g.leaf = el("div", { class: "leaf" }, [g.card, el("ul", { class: "list" })]);
+    g.el = el("section", { class: "panel", "aria-labelledby": g.id + "-name" }, [g.leaf]);
+    fill(g);
+    return g.el;
   }
 
   // 넓은 화면의 위쪽: 세 모임을 통틀어 가장 가까운 회차부터
-  const feature = $(".feature"), open1 = $(".feature-go");
-  function show1(g, r, draw) {
-    if (feature.round === r) return;
-    feature.round = open1.round = r; feature.hidden = false; open1.href = url(g, r);
-    open1.replaceChildren.apply(open1, phrases(r.title));
-    $(".feature-d").textContent = [g.name].concat(stateOf(r) || []).join(", ");
-    $(".feature-q").replaceChildren.apply($(".feature-q"), lines(r));
-    $(".feature-obj").replaceChildren.apply($(".feature-obj"), r.strokes ? [D.svg(r.strokes, { draw: draw && !calm.matches, step: 0.12, dur: 0.8 })] : []);
-    const q = $(".feature-act .qr-btn");
-    q.dataset.qr = idOf(g, r); q.setAttribute("aria-label", "「" + r.title + "」 QR 코드 띄우기");
-    flow();
+  const feature = $(".feature");
+  feature.append(card({ class: "card" }));
+  const top1 = feature.firstChild;
+  function show1(g, r, o) {
+    if (top1.round === r && !(o && o.again)) return;
+    const b = nearest(), draws = !!(o && o.draw) && !r.drawn;    // 그림은 회차마다 한 번만 그려진다
+    r.drawn = r.drawn || draws;
+    feature.hidden = false;
+    hang(top1, g, r, { club: true, draw: draws, last: !!b && b.r === r });
   }
   function nearest() {
     const all = G.map(function (g) { return { g: g, r: next(g) }; }).filter(function (x) { return x.r; });
@@ -136,34 +161,58 @@
     return all.sort(function (a, b) { return away(a) - away(b); })[0];
   }
 
+  // 위쪽 높이를 가장 긴 회차에 맞춰 둔다. 회차가 바뀌어도 아래 목록이 움직이지 않는다
+  function brace() {
+    feature.style.minHeight = "";
+    if (!wide.matches || feature.hidden) return;
+    const ghost = feature.cloneNode(false), c = card({ class: "card" });
+    ghost.append(c); ghost.setAttribute("aria-hidden", "true");
+    ghost.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;top:0;left:0;width:" + feature.offsetWidth + "px";
+    feature.after(ghost);
+    let most = 0;
+    G.forEach(function (g) { g.rounds.forEach(function (r) { hang(c, g, r, { club: true }); most = Math.max(most, ghost.offsetHeight); }); });
+    ghost.remove();
+    feature.style.minHeight = most + "px";
+  }
+
   function draw() {
-    fold.replaceChildren.apply(fold, G.map(panel));
-    tabs.replaceChildren.apply(tabs, G.map(function (g) { return el("a", { href: "#" + g.id, text: g.tab }); }).concat(el("i", { "aria-hidden": "true" })));
+    put(fold, G.map(panel));
+    put(tabs, G.map(function (g) { return el("a", { href: "#" + g.id, text: g.tab }); }).concat(el("i", { "aria-hidden": "true" })));
+    G.forEach(function (g) { hang(g.card, g, next(g), { last: true }); });
+  }
+  // 모임 이름 줄: 넓은 화면은 목록 위, 휴대폰은 목록 아래. 글자를 크게 키운 기기는 탭을 줄바꿈한다
+  function place() {
+    G.forEach(function (g) { if (wide.matches) g.leaf.prepend(g.head); else g.leaf.append(g.head); });
+    root.classList.toggle("is-big", parseFloat(getComputedStyle(root).fontSize) > 21);
   }
 
   /* ============================================================
      2. 폭 넘기기 (휴대폰)
      ============================================================ */
   let at = -1;
-  const leaves = function () { return G.map(function (g) { return $(".leaf", g.el); }); };
+  const spot = function () { return Math.max(0, Math.min(G.length - 1, fold.scrollLeft / (fold.clientWidth || 1))); };
 
   function turn() {
     if (wide.matches) return;
-    const p = Math.max(0, Math.min(G.length - 1, fold.scrollLeft / (fold.clientWidth || 1)));
+    const p = spot();
     root.style.setProperty("--at", p.toFixed(4));
-    if (Math.round(p) !== at) settle(Math.round(p));
+    if (Math.round(p) !== at) settle(Math.round(p), true);
   }
-  function settle(i) {
+  function settle(i, moved) {
+    const g = G[i], once = "triple-seen-" + g.id;
     at = i;
-    G.forEach(function (g, k) {
+    G.forEach(function (_, k) {
       const a = tabs.children[k];
       if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
     });
-    if (!wide.matches && !G[i].drawn) { G[i].drawn = true; hang(G[i], !calm.matches && !store.get("triple-seen-" + G[i].id)); flow(); store.set("triple-seen-" + G[i].id, "1", true); }
-    store.set("triple-at", G[i].id); store.set("triple-now", G[i].id, true);
+    if (!wide.matches && !store.get(once)) { store.set(once, "1", true); hang(g.card, g, next(g), { last: true, draw: true }); }
+    store.set("triple-at", g.id); store.set("triple-now", g.id, true);
+    if (moved && !show.open) history.replaceState(history.state, "", location.pathname + location.search + "#" + g.id);   // 새로 열거나 주소를 보내도 이 모임
   }
-  function fit() {                                              // 높이는 지금 보는 폭에 맞춘다
-    fold.style.height = wide.matches || at < 0 ? "" : leaves()[at].offsetHeight + "px";
+  function fit() {                                              // 높이는 보고 있는 모임에 맞춘다. 넘기는 동안에는 두 모임 사이로 이어진다
+    if (wide.matches || at < 0) { fold.style.height = ""; return; }
+    const p = spot(), i = Math.floor(p), a = G[i].leaf.offsetHeight, b = G[Math.min(G.length - 1, i + 1)].leaf.offsetHeight;
+    fold.style.height = Math.round(a + (b - a) * (p - i)) + "px";
   }
   function toPanel(i, smooth) {
     if (wide.matches) return;
@@ -172,24 +221,17 @@
     if (scrollY > top) scrollTo({ top: top, behavior: smooth && !calm.matches ? "smooth" : "auto" });
   }
   function layout() {
-    flow();
+    place(); reflow(); brace();
     if (wide.matches) { fit(); return; }
     toPanel(Math.max(0, at), false);
     turn(); fit();
   }
-  // 처음 보여 줄 모임: 주소의 #모임 → (발제문에서 돌아왔으면) 방금 보던 곳 → 2주 안에 모임이 있는 곳 → 지난번에 보던 곳
+  // 처음 보여 줄 모임: 주소의 #모임 → (발제문에서 돌아왔으면) 방금 보던 곳 → 다가오는 모임이 있는 곳 → 지난번에 보던 곳 → 가장 최근에 모인 곳
   function first() {
-    const at = function (id) { return G.findIndex(function (g) { return g.id === id; }); };
-    const named = at(location.hash.slice(1)), left = at(store.get("triple-now"));
-    if (named >= 0) return named;
-    if (left >= 0) return left;
-    let best = -1, near = 15;
-    G.forEach(function (g, i) {
-      const n = daysTo(next(g).date);
-      if (n != null && n >= 0 && n < near) { near = n; best = i; }
-    });
-    if (best >= 0) return best;
-    return Math.max(0, at(store.get("triple-at")));
+    const find = function (id) { return G.findIndex(function (g) { return g.id === id; }); };
+    const near = nearest();
+    return [find(location.hash.slice(1)), find(store.get("triple-now")), near && ahead(near.r) ? G.indexOf(near.g) : -1, find(store.get("triple-at")), near ? G.indexOf(near.g) : 0]
+      .find(function (i) { return i >= 0; });
   }
 
   /* ============================================================
@@ -212,7 +254,7 @@
     if (!g) return null;
     if (id === g.id) return { id: id, from: "웹 발제문 목차", date: "", title: g.name, url: g.home, core: sentences(g.lede), logos: [g.logo], file: g.name };
     const r = g.rounds.find(function (x) { return idOf(g, x) === id; });
-    return r && { id: id, from: g.name, date: r.date || "", title: r.title, url: url(g, r), core: r.core || [], strokes: r.strokes, logos: [g.logo], file: g.name + "_" + r.title };
+    return r && { id: id, from: g.name, date: [r.date, dayName(r.date)].filter(Boolean).join(" "), title: r.title, url: url(g, r), core: r.core || [], strokes: r.strokes, logos: [g.logo], file: g.name + "_" + r.title };
   }
 
   function open(id, from) {
@@ -220,11 +262,11 @@
     if (!it || show.open) return false;
     now = it; opener = from || null;
     it.qr = window.HubQR.encode(it.url);
-    $(".show-from").textContent = [it.from].concat(it.date || []).join(", ");
-    $(".show-title").replaceChildren.apply($(".show-title"), phrases(it.title));
+    put($(".show-from"), [it.from].concat(it.date || []).map(function (t) { return el("span", { text: t }); }));
+    put($(".show-title"), phrases(it.title));
     $(".show-text").classList.toggle("long", it.title.length > 12);
-    $(".show-core").replaceChildren.apply($(".show-core"), it.core.map(function (l) { return el("span", { text: l }); }));
-    $(".show-obj").replaceChildren.apply($(".show-obj"), it.strokes
+    put($(".show-core"), it.core.map(function (l) { return el("span", { text: l }); }));
+    put($(".show-obj"), it.strokes
       ? [D.svg(it.strokes, { draw: !calm.matches, delay: 0.2, step: 0.16, dur: 0.7 })]
       : it.logos.map(function (l) { return el("i", { class: "logo", vars: { logo: "url(" + new URL(l, location.href).href + ")" } }); }));
     const a = $(".paper-url");
@@ -244,22 +286,23 @@
     return true;
   }
 
-  // 점이 가운데에서부터 잉크처럼 번져 QR이 된다. 끝나면 저장할 수 있는 이미지로 바뀐다
+  // 점이 가운데에서부터 잉크처럼 번져 QR이 된다. 한 번 열 때 처음 한 번만 그러고, 다음부터는 바로 보인다
   function ink(it) {
     const box = $(".paper-qr"), mine = ++job, tone = D.color("ink");
     box.querySelectorAll("canvas").forEach(function (c) { c.remove(); });
     img.style.opacity = "";
-    if (calm.matches) return;
-    const cv = document.createElement("canvas"), n = it.qr.size, mid = (n - 1) / 2, t0 = performance.now() + 420;
+    if (calm.matches || store.get("triple-inked")) return;
+    store.set("triple-inked", "1", true);
+    const cv = document.createElement("canvas"), n = it.qr.size, mid = (n - 1) / 2, t0 = performance.now() + 240;
     cv.setAttribute("aria-hidden", "true");
     img.style.opacity = "0";
     box.append(cv);
     const seed = function (x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
     const end = function () { if (mine === job) { job++; img.style.opacity = ""; cv.remove(); } };
-    setTimeout(end, 1900);                                      // 화면 갱신이 느린 기기에서도 QR은 제때 보인다
+    setTimeout(end, 1500);                                      // 화면 갱신이 느린 기기에서도 QR은 제때 보인다
     (function frame(t) {
       if (mine !== job) return;
-      const k = Math.max(0, t - t0) / 760;
+      const k = Math.max(0, t - t0) / 620;
       window.HubQR.canvas(it.qr, { canvas: cv, px: 520, quiet: 2, ink: tone,
         reveal: function (x, y) { return Math.max(0, Math.min(1, (k - (Math.hypot(x - mid, y - mid) / (mid * 1.42)) * 0.62 - seed(x, y) * 0.14) / 0.24)); } });
       if (k < 1) requestAnimationFrame(frame); else end();
@@ -305,11 +348,12 @@
   const kakao = /KAKAOTALK/i.test(navigator.userAgent);
   const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ""));
   let sayT = 0;
-  function tell(msg) { say.textContent = msg; clearTimeout(sayT); sayT = setTimeout(function () { say.textContent = ""; }, 3200); }
+  function tell(msg, ms) { say.textContent = msg; clearTimeout(sayT); sayT = setTimeout(function () { say.textContent = ""; }, ms || 3200); }
   const clean = function (s) { return s.replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_|_$/g, ""); };   // 파일 이름: 글자와 숫자만
 
   function save(cv, name) {
     return new Promise(function (ok) { cv.toBlob(ok, "image/png"); }).then(function (b) {
+      if (!b) throw new Error("이미지를 만들지 못함");
       const f = new File([b], clean(name) + ".png", { type: "image/png" });
       if (phone && navigator.canShare && navigator.canShare({ files: [f] })) {
         return navigator.share({ files: [f] }).catch(function (e) { if (e.name !== "AbortError") download(f); });
@@ -331,18 +375,23 @@
       return ok ? Promise.resolve() : Promise.reject();
     };
     return (navigator.clipboard ? navigator.clipboard.writeText(text).catch(old) : old())
-      .then(function () { tell("링크를 복사했어요"); }, function () { tell("복사가 막혀 있어요. 주소를 길게 눌러 복사해 주세요"); });
+      .then(function () { tell("링크를 복사했어요"); }, function () { tell("복사하지 못했어요. 주소를 길게 눌러 주세요", 6000); });
   }
   $(".show-actions").addEventListener("click", function (e) {
     const b = e.target.closest("button");
     if (!b || !now) return;
     if (b.dataset.do === "copy") { copy(now.url); return; }
-    if (kakao) {                                                // 카카오톡 안에서는 파일 저장이 막혀 기본 브라우저로 넘긴다
-      location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href);
+    if (kakao) {                                                // 카카오톡 안에서는 파일 저장이 막혀 있다. 알린 뒤 기본 브라우저로 넘긴다
+      tell("저장할 수 있게 다른 브라우저로 열게요", 6000);
+      const there = location.origin + location.pathname + "?qr=" + now.id + "&save=1";
+      setTimeout(function () { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(there); }, 1400);
       return;
     }
-    if (b.dataset.do === "qr") save(window.HubQR.canvas(now.qr, { px: 1200, quiet: 4, ink: "#000000", paper: "#ffffff" }), now.file + "_QR");
-    else window.HubCard.make({ from: now.from, date: now.date, title: now.title, url: bare(now.url), logos: now.logos, strokes: now.strokes }, now.qr).then(function (cv) { return save(cv, now.file + "_QR카드"); });
+    const it = now;
+    (b.dataset.do === "qr"
+      ? save(window.HubQR.canvas(it.qr, { px: 1200, quiet: 4, ink: "#000000", paper: "#ffffff" }), it.file + "_QR")
+      : window.HubCard.make({ from: it.from, date: it.date, title: it.title, url: bare(it.url), logos: it.logos, strokes: it.strokes }, it.qr).then(function (cv) { return save(cv, it.file + "_QR카드"); })
+    ).catch(function () { tell("저장하지 못했어요. 한 번 더 눌러 주세요", 6000); });
   });
 
   /* ============================================================
@@ -353,56 +402,88 @@
     if (q) { ask(q.dataset.qr, q); return; }
     const tab = e.target.closest(".tabs a");
     if (tab) { e.preventDefault(); toPanel(Array.prototype.indexOf.call(tabs.children, tab), true); return; }
-    const go = e.target.closest(".go, .feature-go, .art");
-    if (go) window.HubLeave(e, (go.closest(".row") || go).round, go.href);
+    const more = e.target.closest(".more button");
+    if (more) {                                                 // 숨겨 둔 지난 회차를 편다
+      const g = G.find(function (x) { return x.el.contains(more); });
+      g.all = true; fill(g); fit();
+      $(".row:nth-child(" + (MANY + 1) + ") .go", g.el).focus({ preventScroll: true });
+      return;
+    }
+    const go = e.target.closest(".go, .card-go");
+    if (go) window.HubLeave(e, go.closest(".row, .card").round, go.href);
   });
-  // 회차에 마우스를 올리거나 초점이 가면 크게 걸린 것이 그 회차로 바뀐다
-  let hoverT = 0;
+  // 회차에 마우스를 올리거나 초점이 가면 위쪽 카드가 그 회차로 바뀐다.
+  // 카드를 누르러 위로 올라가는 길에 다른 줄을 스치면 바뀌지 않게, 올라가는 동안은 조금 더 기다린다
+  let hoverT = 0, restT = 0, lastY = 0;
   const peek = function (e) {
     const li = e.target.closest && e.target.closest(".row");
+    const up = e.type === "pointerover" && e.clientY < lastY;
+    lastY = e.clientY || 0;
+    clearTimeout(restT);
     if (!li || !wide.matches) return;
     clearTimeout(hoverT);
-    hoverT = setTimeout(function () { show1(G.find(function (g) { return g.el.contains(li); }), li.round, true); }, 90);
+    hoverT = setTimeout(function () { show1(G.find(function (g) { return g.el.contains(li); }), li.round, { draw: true }); }, up ? 220 : 90);
+  };
+  // 목록과 카드를 모두 벗어나면 다가오는 회차로 돌아온다
+  const rest = function () {
+    clearTimeout(hoverT); clearTimeout(restT);
+    restT = setTimeout(function () {
+      const f = document.activeElement, b = nearest();
+      if (!b || !wide.matches || show.open || [fold, feature].some(function (n) { return n.matches(":hover") || (n.contains(f) && f.matches(":focus-visible")); })) return;
+      show1(b.g, b.r);
+    }, 400);
   };
   fold.addEventListener("pointerover", function (e) { if (e.pointerType === "mouse") peek(e); });
   fold.addEventListener("focusin", peek);
+  feature.addEventListener("pointerenter", function () { clearTimeout(hoverT); clearTimeout(restT); });
+  [fold, feature].forEach(function (n) { n.addEventListener("pointerleave", rest); n.addEventListener("focusout", rest); });
 
   window.HubSync.recall(G);
   draw();
   const best = nearest(), fresh = !store.get("triple-seen");    // 그림이 그려지는 장면은 한 번 열 때 한 번만
   store.set("triple-seen", "1", true);
-  if (best) show1(best.g, best.r, fresh);
+  if (best) show1(best.g, best.r, { draw: fresh });
   at = first();
   layout();
   settle(wide.matches ? at : Math.round(fold.scrollLeft / (fold.clientWidth || 1)));
 
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { flow(); fit(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { reflow(); brace(); fit(); });
   addEventListener("hashchange", function () { const i = G.findIndex(function (g) { return "#" + g.id === location.hash; }); if (i >= 0) toPanel(i, true); });
-  let raf = 0, still = 0;
+  let raf = 0;
   fold.addEventListener("scroll", function () {
     if (wide.matches) return;
-    cancelAnimationFrame(raf); raf = requestAnimationFrame(turn);
-    fold.style.height = "";                                     // 넘기는 동안에는 긴 쪽이 잘리지 않게 두고, 멈추면 맞춘다
-    clearTimeout(still); still = setTimeout(fit, 160);
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { turn(); fit(); });
   }, { passive: true });
   wide.addEventListener("change", layout);
   let lastW = innerWidth;
   addEventListener("resize", function () { if (innerWidth !== lastW) { lastW = innerWidth; layout(); } else fit(); });
-  if (window.ResizeObserver) { const ro = new ResizeObserver(fit); leaves().forEach(function (l) { ro.observe(l); }); }
+  if (window.ResizeObserver) { const ro = new ResizeObserver(fit); G.forEach(function (g) { ro.observe(g.leaf); }); }
 
-  const asked = new URLSearchParams(location.search).get("qr");
-  const waiting = !!asked && !open(asked);                      // 아직 모르는 회차면 목차를 읽은 뒤 다시 찾는다
+  const query = new URLSearchParams(location.search), asked = query.get("qr");
+  // 주소로 바로 연 QR 화면. 카카오톡에서 저장하러 넘어온 길이면 무엇을 할지 알린다
+  function arrive() {
+    if (!open(asked)) return false;
+    if (query.get("save")) {
+      history.replaceState(null, "", "?qr=" + asked + location.hash);
+      tell("이제 저장할 수 있어요. 단추를 한 번 더 눌러 주세요", 9000);
+    }
+    return true;
+  }
+  const waiting = !!asked && !arrive();                         // 아직 모르는 회차면 목차를 읽은 뒤 다시 찾는다
 
   // 첫 화면이 다 뜬 뒤 목차를 읽어 새 회차를 더한다
   const later = window.requestIdleCallback || function (f) { setTimeout(f, 600); };
   later(function () {
     window.HubSync.run(G, function (g) {
-      fill(g); hang(g);
+      fill(g); hang(g.card, g, next(g), { last: true });
       const b = nearest();
-      if (b) show1(b.g, b.r, false);
-      flow(); fit();
+      if (b) show1(b.g, b.r, { again: true });
+      brace(); fit();
     }).then(function () {
-      if (waiting && !show.open && !open(asked)) history.replaceState(null, "", base());
+      if (!waiting || show.open || arrive()) return;
+      history.replaceState(null, "", base());
+      const line = $(".mast-line");
+      line.classList.add("lost"); line.textContent = "찾는 QR이 이 목차에 없어요. 목록에서 골라 주세요.";
     });
   });
 })();
