@@ -1,24 +1,26 @@
 /* ============================================================
-   발제문으로 넘어가기: 전시실의 불이 꺼지고 그림과 제목만 하얗게 남는다.
-   발제문 표지가 어두운 바탕에 하얀 그림이라, 같은 자리에 미리 두면 밝기가 튀지 않고 이어진다.
+   발제문으로 넘어가기: 누른 표지가 그 자리에서 화면 가득 펼쳐진다.
+   발제문의 첫 화면이 같은 색에 같은 그림이라, 미리 펼쳐 두면 밝기가 튀지 않고 이어진다.
    움직임 줄이기를 켠 기기와 새 탭으로 여는 누름은 건드리지 않는다.
    ============================================================ */
 (function () {
   "use strict";
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), D = window.HubDraw;
 
-  // e: 누른 일 · round: { title, strokes } · href: 갈 곳
-  window.HubLeave = function (e, round, href) {
+  // e: 누른 일 · round: 회차 · href: 갈 곳 · group: 모임 · from: 누른 표지 (없으면 화면 전체가 천천히 바뀐다)
+  window.HubLeave = function (e, round, href, group, from) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || calm.matches) return;
     e.preventDefault();
-    const f = document.createElement("div"), p = document.createElement("p");
-    f.className = "dark"; f.setAttribute("aria-hidden", "true");
-    if (round.strokes) f.append(window.HubDraw.svg(round.strokes));
-    p.textContent = round.title;
+    const f = document.createElement("div"), p = document.createElement("p"), b = from && from.getBoundingClientRect();
+    f.className = "leave" + (b ? " grows" : ""); f.setAttribute("aria-hidden", "true");
+    D.dress(f, D.paint(round, group));
+    if (b) f.style.setProperty("--from", "inset(" + [b.top, innerWidth - b.right, innerHeight - b.bottom, b.left].map(function (v) { return Math.max(0, Math.round(v)) + "px"; }).join(" ") + ")");
+    if (round.strokes) f.append(D.svg(round.strokes));
+    D.parts(round).forEach(function (x) { const s = document.createElement("span"); s.textContent = x[0]; if (x[1]) s.className = "hue"; p.append(s); });
     f.append(p);
     document.body.append(f);
-    setTimeout(function () { location.href = href; }, 420);
+    setTimeout(function () { location.href = href; }, 460);
     setTimeout(function () { f.remove(); }, 9000);              // 넘어가기를 멈췄을 때 화면이 덮인 채로 남지 않게
   };
-  addEventListener("pageshow", function (e) { if (e.persisted) document.querySelectorAll(".dark").forEach(function (f) { f.remove(); }); });
+  addEventListener("pageshow", function (e) { if (e.persisted) document.querySelectorAll(".leave").forEach(function (f) { f.remove(); }); });
 })();

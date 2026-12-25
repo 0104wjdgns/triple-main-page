@@ -1,12 +1,12 @@
-/* Hallmark · genre: editorial · theme: custom (hub.css) · shape: one question per screen, and a hang of every drawing · job: visit · hero: the question itself · nav: 노란 벽의 목록 · footer: 없음 · signature: 표지의 질문을 벽 글귀로 · v2.0.0 */
+/* Hallmark · genre: editorial · theme: custom (hub.css) · shape: one question per screen, and a hang of every drawing · job: visit · hero: the question itself · nav: 왼쪽의 목록 · footer: 없음 · signature: 표지의 질문을 벽 글귀로 · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: P, 질문만 걸면 어디서 온 말인지 알 수 없었다; 회차 제목과 모임을 표찰로 아래에 달았다 */
 /* ============================================================
    딸린 방 둘(질문의 방 · 모임 소개). 색과 글자는 hub.css의 것을 그대로 쓴다
    ============================================================ */
-.room { display: block; }
-.wall { padding: calc(20px + env(safe-area-inset-top)) var(--side) 12px; background: var(--yellow); scroll-snap-align: start; }
+.room { display: block; --edge: max(var(--side), calc((100vw - 1520px) / 2)); }
+.wall { padding: calc(20px + env(safe-area-inset-top)) var(--side) 12px; border-bottom: 1px solid var(--line); scroll-snap-align: start; }
 .wall h1 { font-size: clamp(2.8rem, 12vw, 3.4rem); font-weight: 300; letter-spacing: -.04em; line-height: 1.2; text-wrap: balance; }
-.wall-line { margin-top: 4px; color: var(--on-yellow); }
+.wall-line { margin-top: 4px; color: var(--soft); }
 .wall-home { display: inline-flex; align-items: center; min-height: 44px; }
 .wall-index { display: none; }
 .none { padding: 40px var(--side); }
@@ -17,7 +17,7 @@
 /* ---------- 질문의 방 ---------- */
 .q { display: grid; grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr); align-content: center; container-type: inline-size; min-height: 88vh; min-height: 88svh; margin: 0 var(--side); padding: 24px 0 8px; outline: 0; scroll-snap-align: start; }
 .q + .q { border-top: 1px solid var(--line); }
-.q-obj { align-self: end; width: 112px; height: 112px; margin: 0 0 28px -8px; --last: var(--gold); --sw: 1.9; }
+.q-obj { align-self: end; width: 112px; height: 112px; margin: 0 0 28px -8px; --sw: 1.9; }
 .q:not(.on) .obj-draw path { animation-play-state: paused; }
 .q-t { min-width: 0; font-size: clamp(1rem, calc(100cqw / var(--n)), 1.7rem); font-weight: 300; letter-spacing: -.02em; line-height: 1.7; overflow-wrap: break-word; }
 .q-t span { display: block; }
@@ -33,22 +33,22 @@
 .g-home { display: inline-flex; align-items: center; min-height: 44px; }
 .works { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 28px 20px; margin-top: 12px; padding: 24px 0 0; border-top: 1px solid var(--ink); }
 .works a { display: grid; justify-items: start; line-height: 1.5; }
-.works .obj { width: 88px; height: 88px; margin: 0 0 12px -8px; --last: var(--gold); --sw: 2.2; }
+.works .obj { width: 88px; height: 88px; margin: 0 0 12px -8px; --sw: 2.2; }
 .works b { text-wrap: balance; }
 
 .q-from a:active b, .works a:active b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
 @media (hover: hover) { .q-from a:hover b, .works a:hover b, .wall-index a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; } }
 @media (min-height: 560px) { html:has(.room-q) { scroll-snap-type: y proximity; } }
-@media (min-width: 600px) and (max-width: 1099px) { .q-t { font-size: clamp(1.7rem, calc(100cqw / var(--n)), 2.4rem); } .q-obj { width: 144px; height: 144px; } }
+@media (min-width: 640px) and (max-width: 1099px) { .q-t { font-size: clamp(1.7rem, calc(100cqw / var(--n)), 2.4rem); } .q-obj { width: 144px; height: 144px; } }
 
-/* ---------- 넓은 화면: 왼쪽 노란 벽은 서 있고 오른쪽만 넘어간다 ---------- */
+/* ---------- 넓은 화면: 왼쪽은 서 있고 오른쪽만 넘어간다 ---------- */
 @media (min-width: 1100px) {
   .room { display: grid; grid-template: auto / minmax(0, 31fr) minmax(0, 69fr); }
-  .wall { position: sticky; top: 0; display: flex; flex-direction: column; align-items: flex-start; height: 100svh; padding: calc(var(--top) - 8px) var(--side) calc(var(--top) - 12px) var(--edge); }
+  .wall { position: sticky; top: 0; display: flex; flex-direction: column; align-items: flex-start; height: 100vh; height: 100svh; padding: calc(var(--top) - 8px) var(--side) calc(var(--top) - 12px) var(--edge); border: 0; border-right: 1px solid var(--line); }
   .wall h1 { font-size: clamp(3.6rem, 5.3vw, 5rem); }
   .wall-line { margin-top: 8px; }
   .wall-index { display: grid; margin-top: clamp(16px, 4svh, 40px); }
-  .wall-index a { padding: 4px 0; color: var(--on-yellow); }
+  .wall-index a { padding: 4px 0; color: var(--soft); }
   .wall-index a[aria-current] { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
   .wall-home { margin-top: auto; }
   .q { min-height: 100vh; min-height: 100svh; margin: 0 var(--edge) 0 var(--side); padding: var(--top) 0 calc(var(--top) - 12px); }

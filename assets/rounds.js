@@ -3,11 +3,13 @@
    - 새 회차는 각 모임 목차(egonuts-stack-app 등의 index.html)에 한 줄 넣으면 이 페이지에 저절로 나타난다 (sync.js).
      그림·핵심 질문은 그 회차 폴더의 round.json에서 읽는다.
    - round.json이 없는 회차거나 직접 다듬고 싶을 때만 여기에 적는다. 여기 적은 값이 먼저다.
-   - 색은 여기에 없다. 이 페이지의 색은 셋(노랑 · 먹 · 흰 벽)뿐이고 hub.css의 :root에만 적는다.
+   - hall    그 모임의 줄 바탕(wall)과 그 위의 글자(on), 흰 바탕에서 쓰는 같은 색(tone)
    - more    모임 소개(about/)에만 덧붙이는 글. 없으면 lede만 보인다
    - path    모임 주소(home) 뒤의 경로        date  YYYY.MM.DD (날을 모르면 YYYY.MM)
      core    표지 핵심 질문 줄들              note  그림 이름
      ask     질문의 방에 걸 질문 줄들 (core가 질문이 아닐 때만)
+     cover   그 발제문의 진짜 표지 색. bg [아래 불빛, 가운데, 가장자리] · point 강조색 (없으면 round.json의 colors에서 짓는다)
+     accent  제목에서 강조색으로 적힌 낱말
      review  활동 후기 주소 (목차에 올라오면 sync.js가 저절로 붙인다)
      strokes 200×200 안의 여섯 획. 여섯째만 밝은 색
    ============================================================ */
@@ -28,6 +30,7 @@ window.HUB_SELF = {
 window.HUB_GROUPS = [
   {
     id: "egonuts",
+    hall: { wall: "#313575", on: "#ffffff", tone: "#313575" },
     name: "에고너츠",
     tab: "에고너츠",
     home: "https://egonuts-stack-app.vercel.app/",
@@ -36,6 +39,7 @@ window.HUB_GROUPS = [
     rounds: [
       {
         path: "on-avoidance/", title: "회피와 화해", date: "2026.12.06", note: "마주 놓인 찻잔 두 개",
+        cover: { bg: ["#6b4536", "#161d24", "#0f1419"], point: "#f0c2a8" }, accent: "화해",
         core: ["나는 무엇을, 왜 피해 왔을까.", "그리고 나를 헤아려 본 만큼,", "나를 피해 간 너도", "헤아릴 수 있을까."],
         strokes: [
           "M30 104 L90 104 L84 142 Q82 152 70 152 L50 152 Q38 152 36 142 Z",
@@ -48,6 +52,7 @@ window.HUB_GROUPS = [
       },
       {
         path: "on-kindness/", title: "친절과 용기", date: "2026.11.21", note: "소나기 속 우산",
+        cover: { bg: ["#c46245", "#3a2a30", "#1a2330"], point: "#f0b49a", glow: "mid" }, accent: "용기",
         core: ["용기는 혼자 마음먹는 데서만 생길까요,", "아니면 누군가의 친절 속에서도", "자랄 수 있을까요?"],
         strokes: [
           "M22 100 C26 54 58 28 100 28 C142 28 174 54 178 100",
@@ -60,6 +65,7 @@ window.HUB_GROUPS = [
       },
       {
         path: "on-suffering/", title: "고통과 의미", date: "2026.11.08", note: "금으로 이은 그릇",
+        cover: { bg: ["#6b5030", "#2a1f14", "#150f09"], point: "#d4b06a" }, accent: "의미",
         core: ["고통이 삶을 비껴가지 않는다면,", "우리는 그 한가운데서", "무엇으로 의미를 지켜 갈 수 있을까요?"],
         strokes: [
           "M30 80 Q32 160 100 165",
@@ -72,6 +78,7 @@ window.HUB_GROUPS = [
       },
       {
         path: "on-death/", title: "죽음에 관하여", date: "2026.10.24", note: "촛불",
+        cover: { bg: ["#251a34", "#281c38", "#2c1f3d"], point: "#d4b27a" },
         core: ["죽음을 오직 당신만의 언어로 정의한다면,", "무엇이라 말하겠어요?"],
         strokes: [
           "M50 178 Q100 192 150 178 Q100 166 50 178",
@@ -84,6 +91,7 @@ window.HUB_GROUPS = [
       },
       {
         path: "on-solitude/", title: "고독과 상실", date: "2026.10.18", note: "옷걸이에 걸린 원피스",
+        cover: { bg: ["#284052", "#2b4558", "#2f4b60"], point: "#c5d3dd" },
         core: ["고독을 오직 당신만의 언어로 정의한다면,", "무엇이라 말하겠어요?"],
         strokes: [
           "M100 46 C100 30 114 30 114 39 C114 45 106 46 100 52",
@@ -96,6 +104,7 @@ window.HUB_GROUPS = [
       },
       {
         path: "selflove/", title: "사랑과 이기심", date: "2026.10", note: "가시 있는 장미",
+        cover: { bg: ["#340c18", "#380d1a", "#3d0f1c"], point: "#c9a35c" },
         core: ["이기심 혹은 자기애는 사랑을 저해하는가?", "오히려 사랑을 가능하게 하는가?"],
         strokes: [
           "M100 182 C96 150 104 120 100 94",
@@ -110,6 +119,7 @@ window.HUB_GROUPS = [
   },
   {
     id: "planet",
+    hall: { wall: "#bad9ce", on: "#16191b", tone: "#118c8c" },
     name: "철학의 별",
     tab: "철학의 별",
     home: "https://planet-of-philosophy-kr.vercel.app/",
@@ -118,6 +128,7 @@ window.HUB_GROUPS = [
     rounds: [
       {
         path: "on-love/", title: "사랑의 이중성", date: "2026.12.12", note: "줄기에 가시 돋은 장미",
+        cover: { bg: ["#5e3742", "#10241a", "#0a1710"], point: "#f6b8c8" }, accent: "이중성",
         core: ["사랑은 우리를", "행복하게도, 아프게도 해요.", "그렇다면 사랑은", "우리에게 무엇일까요?"],
         strokes: [
           "M100 122 C 103 142 96 166 100 194",
@@ -130,6 +141,7 @@ window.HUB_GROUPS = [
       },
       {
         path: "on-honesty/", title: "솔직함과 두려움", date: "2026.12.05", note: "살짝 열린 문",
+        cover: { bg: ["#5d5531", "#10272a", "#0a1a1b"], point: "#e6c98a" }, accent: "두려움",
         core: ["상처받지 않으려 숨겨 온 것과", "상처를 무릅쓰고 꺼낸 것 사이,", "나다운 삶을 지키는 용기는", "어디서 올까요?"],
         strokes: [
           "M56 180 L56 28 L144 28 L144 180",
@@ -144,6 +156,7 @@ window.HUB_GROUPS = [
   },
   {
     id: "readers",
+    hall: { wall: "#12484c", on: "#ffffff", tone: "#861211" },
     name: "타우마제인 리더스클럽",
     tab: "리더스클럽",
     home: "https://thaumazein-readersclub.vercel.app/",
@@ -153,6 +166,7 @@ window.HUB_GROUPS = [
     rounds: [
       {
         path: "season6/recognition/", title: "인정욕구에 관하여", date: "2026.12.26", note: "웃는 수사슴",
+        cover: { bg: ["#3a5078", "#121c33", "#0b1220"], point: "#a9c8ee", last: "#d08a82" }, accent: "인정욕구",
         core: ["인정욕구를", "어떻게 바라볼 것인가"],
         strokes: [
           "M82 109 C80.7 108.6 77.2 106.8 74 106.5 C70.8 106.2 66.5 106.5 63 107 C59.5 107.5 55.8 108.2 53 109.5 C50.2 110.8 47.8 112.8 46 115 C44.2 117.2 43.2 120.2 42.5 123 C41.8 125.8 42.1 130.5 42 132 M73.5 146 C72.2 145.9 68.3 146.1 66 145.5 C63.7 144.9 60.6 143 59.5 142.5",
@@ -165,6 +179,7 @@ window.HUB_GROUPS = [
       },
       {
         path: "season6/forgiveness/", title: "관계 속 감정의 해소와 용서", date: "2026.11.07", note: "느슨하게 풀리는 매듭",
+        cover: { bg: ["#665155", "#16213e", "#121a32"], point: "#e9a07a" }, accent: "용서",
         core: ["이성적으로는 이해하지만", "감정적으로는 용서할 수 없을 때,", "우리는 자신과 관계를 위해", "어떤 선택을 해야 하는가?"],
         strokes: [
           "M163.3 181.5 C160.5 181.4 151.9 182.2 146.5 180.9 C141.1 179.6 135.4 176.9 131.0 173.7 C126.5 170.4 122.8 166.0 120.0 161.3 C117.3 156.5 115.2 150.8 114.4 145.3 C113.6 139.8 114.1 133.5 115.2 128.4 C116.2 123.3 119.2 119.1 120.5 114.7 C121.9 110.4 122.7 106.6 123.1 102.4 C123.5 98.2 122.8 91.7 122.7 89.5 M161.5 168.0 C159.5 168.0 153.3 168.5 149.6 167.6 C145.8 166.8 142.1 165.0 139.2 162.8 C136.2 160.6 133.7 157.7 131.8 154.4 C129.9 151.1 128.4 147.1 127.9 143.3 C127.3 139.5 127.5 135.6 128.4 131.6 C129.3 127.6 131.9 124.0 133.3 119.4 C134.7 114.7 136.2 108.8 136.7 103.5 C137.2 98.3 136.3 90.3 136.2 87.7 M163.3 181.5 L161.5 168.0",
@@ -177,6 +192,7 @@ window.HUB_GROUPS = [
       },
       {
         path: "season6/family/", title: "가족과 개인의 삶, 무엇을 우선해야 하는가?", date: "2026.10.05", note: "창 하나에 불이 켜진 집",
+        cover: { bg: ["#f6f0e6", "#f6f0e6", "#f6f0e6"], point: "#8c3347", ink: "#1d1b19" },
         review: "https://thaumazein.kr/readers-club/%ea%b0%80%ec%a1%b1%ea%b3%bc-%ea%b0%9c%ec%9d%b8%ec%9d%98-%ec%82%b6-%eb%ac%b4%ec%97%87%ec%9d%84-%ec%9a%b0%ec%84%a0%ed%95%b4%ec%95%bc-%ed%95%98%eb%8a%94%ea%b0%80/",
         core: ["영화 〈크레이머 대 크레이머〉"],
         ask: ["가족과 개인의 삶,", "무엇을 우선해야 하는가?"],
@@ -191,6 +207,7 @@ window.HUB_GROUPS = [
       },
       {
         path: "season6/selfishness/", title: "사랑과 이기심", date: "2026.09.11", note: "반으로 가른 사과",
+        cover: { bg: ["#340c18", "#380d1a", "#3d0f1c"], point: "#c9a35c" },
         review: "https://thaumazein.kr/readers-club/%ec%9d%b4%ea%b8%b0%ec%8b%ac-%ed%98%b9%ec%9d%80-%ec%9e%90%ea%b8%b0%ec%95%a0%eb%8a%94-%ec%82%ac%eb%9e%91%ec%9d%84-%ec%a0%80%ed%95%b4%ed%95%98%eb%8a%94%ea%b0%80-%ea%b0%80%eb%8a%a5%ec%bc%80-%ed%95%98/",
         core: ["이기심 혹은 자기애는 사랑을 저해하는가?", "오히려 사랑을 가능하게 하는가?"],
         strokes: [

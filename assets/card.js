@@ -1,6 +1,6 @@
 /* ============================================================
    QR 카드 이미지: 4:5 (1080×1350)
-   위: 노란 벽에 로고, 제목, 모임과 날짜, 그림 / 아래: 흰 벽에 QR과 주소
+   위: 그 발제문의 표지(색 · 제목 · 그림)와 로고 / 아래: 흰 종이에 QR과 주소
    ============================================================ */
 (function () {
   "use strict";
@@ -47,7 +47,7 @@
 
   // it: { from, date, title, url, logos, strokes }  qr: HubQR.encode 결과
   function make(it, qr) {
-    const k = window.HubDraw.color, INK = k("ink"), SOFT = k("on-yellow");
+    const D = window.HubDraw, k = D.color, INK = k("ink"), TOP = it.paint;
     const fonts = document.fonts ? Promise.all([
       document.fonts.load('300 84px "Noto Serif KR"', it.title), document.fonts.load('400 28px "Noto Serif KR"', it.from + it.date + ", 카메라로 비추면 열려요"),
       document.fonts.load('italic 500 30px "Cormorant Garamond"', it.url)
@@ -57,22 +57,24 @@
       const logos = r.slice(1).filter(Boolean), cv = document.createElement("canvas");
       cv.width = W; cv.height = H;
       const c = cv.getContext("2d");
-      c.fillStyle = k("wall"); c.fillRect(0, 0, W, H);
-      c.fillStyle = k("yellow"); c.fillRect(0, 0, W, CUT);
+      c.fillStyle = k("paper"); c.fillRect(0, 0, W, H);
+      D.fillCover(c, TOP, 0, 0, W, CUT);
 
       c.textBaseline = "alphabetic";
       const ls = logos.length > 1 ? 72 : 88;                    // 로고는 왼쪽 위에서부터
-      logos.forEach(function (im, i) { c.drawImage(tint(im, 192, INK), M - 4 + i * (ls + 16), 72, ls, ls); });
+      logos.forEach(function (im, i) { c.drawImage(tint(im, 192, TOP.ink), M - 4 + i * (ls + 16), 72, ls, ls); });
 
       // 제목: 세 줄까지. 로고와 그림 자리를 비운다
       const room = W - M * 2 - (it.strokes ? 262 : 0);
       let size = 98, lines;
       do { c.font = "300 " + size + "px " + SERIF; lines = split(c, it.title, room); size -= 4; } while (size > 40 && (lines.length > 3 || CUT - 128 - (lines.length - 1) * size * 1.3 - size * 0.85 < 190 || lines.some(function (l) { return c.measureText(l).width > room; })));
       size += 4;
-      c.fillStyle = INK;
-      lines.forEach(function (line, i) { c.fillText(line, M - size * 0.03, CUT - 128 - (lines.length - 1 - i) * size * 1.3); });
-      c.fillStyle = SOFT; c.font = "400 29px " + SERIF; c.fillText([it.from].concat(it.date || []).join(", "), M, CUT - 66);
-      if (it.strokes) window.HubDraw.onCanvas(c, it.strokes, W - M - 226, CUT - 64 - 226, 226, { ink: INK, last: k("wall"), w: 2.6 });
+      lines.forEach(function (line, i) {                        // 표지처럼 한 낱말만 강조색
+        let x = M - size * 0.03;
+        D.parts({ title: line, accent: it.accent }).forEach(function (p) { c.fillStyle = p[1] ? TOP.point : TOP.ink; c.fillText(p[0], x, CUT - 128 - (lines.length - 1 - i) * size * 1.3); x += c.measureText(p[0]).width; });
+      });
+      c.fillStyle = TOP.ink; c.font = "400 29px " + SERIF; c.fillText([it.from].concat(it.date || []).join(", "), M, CUT - 66);
+      if (it.strokes) window.HubDraw.onCanvas(c, it.strokes, W - M - 226, CUT - 64 - 226, 226, { ink: TOP.ink, last: TOP.last, w: 2.6 });
 
       const P = 540, q = window.HubQR.canvas(qr, { px: 1080, quiet: 0, ink: INK });
       c.drawImage(q, (W - P) / 2, CUT + 78, P, P);

@@ -62,9 +62,24 @@
       const s = j.object && j.object.strokes, q = j.intro && j.intro.coreQuestionLines;
       if (/^\d{4}\.\d{2}\.\d{2}$/.test(j.date || "")) r.date = j.date;
       if (Array.isArray(s) && s.length === 6 && s.every(function (d) { return typeof d === "string" && /^[MLHVCSQTAZmlhvcsqtaz0-9\s.,+-]+$/.test(d); })) r.strokes = s;
+      dressUp(r, j);
       if (Array.isArray(q)) r.core = q.filter(function (l) { return typeof l === "string"; }).slice(0, 5);
       return r;
     }).catch(function () { return r; });
+  }
+
+  // 표지 색: round.json의 colors(main 바탕 · point 강조)로 발제문 표지와 같은 빛을 짓는다
+  function dressUp(r, j) {
+    const hex = function (v) { return /^#[0-9a-f]{6}$/i.test(v || "") ? [1, 3, 5].map(function (i) { return parseInt(v.substr(i, 2), 16); }) : null; };
+    const css = function (v) { return "#" + v.map(function (x) { return pad(Math.max(0, Math.min(255, Math.round(x))).toString(16)); }).join(""); };
+    const m = hex(j.colors && j.colors.main), p = hex(j.colors && j.colors.point), a = j.titleAccent;
+    if (m && p) {
+      const light = (m[0] * 3 + m[1] * 6 + m[2]) / 10 > 150, by = function (k) { return m.map(function (x) { return x * k; }); };
+      r.cover = light ? { bg: [css(m), css(m), css(m)], point: css(p.map(function (x) { return x * 0.7; })), ink: "#1d1b19" }
+        : { bg: [css(m.map(function (x, i) { return (x + (p[i] - x) * 0.36) * 0.9; })), css(by(0.62)), css(by(0.42))], point: css(p.map(function (x) { return x + (255 - x) * 0.25; })) };
+    }
+    if (typeof a === "string" && r.title.indexOf(a) >= 0) r.accent = a;
+    else if (/^\S+[와과의] \S+$/.test(r.title)) r.accent = r.title.split(" ")[1];
   }
 
   function kept() { try { return JSON.parse(localStorage.getItem(KEEP)) || {}; } catch (e) { return {}; } }

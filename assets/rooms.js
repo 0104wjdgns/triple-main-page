@@ -23,7 +23,7 @@
   // 발제문으로 가는 링크
   function door(g, r, at, kids) {
     const a = el("a", Object.assign({ href: url(g, r) }, at), kids);
-    a.addEventListener("click", function (e) { window.HubLeave(e, r, a.href); });
+    a.addEventListener("click", function (e) { window.HubLeave(e, r, a.href, g); });
     return a;
   }
 
@@ -64,6 +64,7 @@
         el("a", { class: "q-next link", href: "#" + (next ? id(next) : id(list[0])), text: next ? "다음 질문" : "처음 질문으로" })
       ]);
       box.style.setProperty("--n", span(x.lines).toFixed(2));
+      box.style.setProperty("--last", x.g.hall.tone);           // 여섯째 획은 그 모임의 색
       return box;
     }));
     index.replaceChildren.apply(index, list.map(function (x) { return el("a", { href: "#" + id(x), text: x.r.title }); }));
@@ -82,7 +83,7 @@
   /* ---------- 모임 소개 ---------- */
   function groups(main) {
     main.replaceChildren.apply(main, G.map(function (g) {
-      return el("section", { class: "g", "aria-labelledby": g.id }, [
+      return el("section", { class: "g", "aria-labelledby": g.id, style: "--last:" + g.hall.tone }, [
         el("h2", { id: g.id, text: g.name }),
         el("p", { class: "g-line", text: g.lede }),
         g.more && el("p", { class: "g-line", text: g.more }),
