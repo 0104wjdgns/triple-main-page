@@ -1,6 +1,6 @@
 /* ============================================================
    필로소피 데이뉴스. 메인 페이지(assets/hub.css)와 같은 글꼴, 같은 종이색
-   분류 색은 생성 도구(site.py의 KIND)에서 온다: --a 바탕 · --b 포인트 · --on 글자 · --t 그림칸 · --ink 종이 위 글자
+   분류 색은 생성 도구(daynews.py의 KIND)에서 온다: --a 바탕 · --b 포인트 · --on 글자 · --t 그림칸 · --ink 종이 위 글자
    ============================================================ */
 :root { color-scheme: only light; --serif: "Noto Serif KR", ui-serif, Georgia, serif; --paper: #f6f0e6; --side: 22px; --ease-out: cubic-bezier(.2, .7, .2, 1); }
 * { box-sizing: border-box; }

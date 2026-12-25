@@ -38,7 +38,7 @@ https://triple-main-page.vercel.app/
 | `/news/2026-12-25/` | 그날의 소식. 바뀌지 않는 주소라 카톡에는 이 주소를 보낸다 |
 | `/news/2026-12-25/3/` | 세부소식 |
 
-`news/` 안의 날짜 폴더, `index.html`, `latest.json`은 **손으로 고치지 않는다**. 「철학모임 뉴스카드 프로젝트」 폴더의 `도구/site.py`가 매번 새로 쓴다. 디자인과 움직임은 `news/assets/`의 `news.css`·`news.js`.
+`news/` 안의 날짜 폴더, `index.html`, `latest.json`은 **손으로 고치지 않는다**. 「철학모임 뉴스카드 프로젝트」 폴더의 `도구/daynews.py`가 매번 새로 쓴다. 디자인과 움직임은 `news/assets/`의 `news.css`·`news.js`.
 
 ## 파일
 
