@@ -1,7 +1,7 @@
 /* ============================================================
-   웹 발제문 메인: 하얀 미술관 첫 화면
-   - 위는 필로소피 데이뉴스(strip.js), 아래는 세 모임. 모임마다 한 줄에 발제문 표지를 나란히 건다.
-   - 표지는 사진이 아니라 그 발제문의 진짜 표지 색 · 제목 · 그림으로 그린다(draw.js의 paint). 새 회차도 저절로 표지가 생긴다.
+   웹 발제문 메인: 손그림 미술관 첫 화면
+   - 위는 필로소피 데이뉴스(strip.js), 아래는 세 모임. 모임마다 한 줄에 발제문 포스터를 나란히 건다.
+   - 포스터는 손으로 그은 네 줄 안에 그 발제문의 그림과 제목을 넣어 그린다(draw.js의 poster). 새 회차도 저절로 포스터가 생긴다.
    - 모든 링크에 QR 화면. 주소 끝에 ?qr=모임/회차 가 붙어, 그 주소를 열면 QR이 바로 뜬다.
    ============================================================ */
 (function () {
@@ -70,31 +70,37 @@
     });
   }
 
-  // 표지 한 장과 그 아래 표찰(날짜, QR, 후기)
+  // 포스터 한 장과 그 아래 표찰(날짜, QR, 후기)
   function work(g, r) {
-    const a = el("a", { class: "cover" + (r.title.length > 14 ? " long" : ""), href: url(g, r) }, [
+    const p = D.paint(r, g), a = el("a", { class: "cover" + (r.title.length > 14 ? " long" : ""), href: url(g, r) }, [D.poster(idOf(g, r), p.line, [
       el("span", { class: "cover-obj", "aria-hidden": "true" }, [r.strokes && D.svg(r.strokes)]),
       r.core && el("span", { class: "cover-q", "aria-hidden": "true" }, r.core.map(function (l) { return el("span", { text: l + " " }); })),
-      el("span", { class: "cover-t" }, titled(r))
-    ]);
+      el("span", { class: "cover-t" }, [el("span", {}, titled(r))])
+    ])]);
     const li = el("li", { class: "work" + (ahead(r) ? " is-soon" : "") }, [
-      D.dress(a, D.paint(r, g)),
+      a,
       el("div", { class: "label" }, [
         el("span", { class: "d", text: dateOf(r) }),
-        qrBtn(idOf(g, r), g.name + " 「" + r.title + "」 QR 코드 띄우기"),
-        r.review && el("a", { class: "review", href: r.review, target: "_blank", rel: "noopener", "aria-label": "「" + r.title + "」 활동 후기 (새 창)", text: "활동 후기" })
+        r.review && el("a", { class: "review", href: r.review, target: "_blank", rel: "noopener", "aria-label": "「" + r.title + "」 활동 후기 (새 창)", text: "활동 후기" }),
+        qrBtn(idOf(g, r), g.name + " 「" + r.title + "」 QR 코드 띄우기")
       ])
     ]);
     li.round = r;
-    return li;
+    return D.dress(li, p);
   }
+  // 넓은 화면에서 줄의 빈자리에 뜨는 행성 (포스터가 늘어나면 그 뒤로 가려진다)
+  const SKY = {
+    planet: [[62, 34, 96, 30, "yellow"], [76, 62, 210, 200, "blue"], [90, 22, 128, 110, "pink"], [97, 82, 88, 260, "green"]],
+    readers: [[97.5, 40, 150, 60, "orange"]]
+  };
   function hall(g) {
     g.row = el("ul", { class: "row", "aria-label": g.name + " 발제문" });
     g.move = el("p", { class: "hall-move", hidden: "" }, [
       el("button", { type: "button", "data-move": "-1", "aria-label": g.name + " 이전 발제문", text: "이전" }),
       el("button", { type: "button", "data-move": "1", "aria-label": g.name + " 다음 발제문", text: "다음" })
     ]);
-    g.el = el("section", { class: "hall", id: g.id, "aria-labelledby": g.id + "-name", vars: { hall: g.hall.wall, on: g.hall.on } }, [
+    g.el = el("section", { class: "hall", id: g.id, "aria-labelledby": g.id + "-name" }, [
+      SKY[g.id] && D.sky(SKY[g.id], 1440),
       el("div", { class: "hall-head" }, [
         el("i", { class: "logo", "aria-hidden": "true", vars: { logo: logoOf(g.logo) } }),
         el("h2", { id: g.id + "-name", text: g.name }),
@@ -108,7 +114,7 @@
     ]);
     g.row.addEventListener("scroll", function () { ends(g); }, { passive: true });
     fill(g);
-    return g.el;
+    return D.dress(g.el, D.paint(null, g));
   }
   function fill(g) { put(g.row, g.rounds.map(function (r) { return work(g, r); })); }
   // 표지가 화면보다 길게 이어질 때만 「이전 · 다음」이 보인다
@@ -126,6 +132,7 @@
     a.hidden = !x;
     if (!x) return;
     a.href = url(x.g, x.r); a.round = x.r; a.group = x.g;
+    a.style.setProperty("--soon", D.paint(x.r, x.g).last);
     put(a, [el("b", { text: dateOf(x.r) }), el("span", { text: x.r.title })]);
     a.setAttribute("aria-label", "다음 모임 " + dateOf(x.r) + ", " + x.g.name + " 「" + x.r.title + "」 발제문 열기");
   }
@@ -144,13 +151,13 @@
   function find(id) {
     if (id === "hub") {
       return { id: id, paint: D.paint(), from: G.map(function (g) { return g.tab; }).join(", "), date: "", title: SELF.title, url: location.origin + location.pathname, core: SELF.core,
-        strokes: SELF.strokes, logos: G.map(function (g) { return g.logo; }), file: SELF.title };
+        strokes: SELF.strokes, logos: G.map(function (g) { return g.logo; }), tones: G.map(function (g) { return g.tone; }), file: SELF.title };
     }
     const g = G.find(function (x) { return id === x.id || id.indexOf(x.id + "/") === 0; });
     if (!g) return null;
-    if (id === g.id) return { id: id, paint: D.paint(null, g), from: "웹 발제문 목차", date: "", title: g.name, url: g.home, core: sentences(g.lede), logos: [g.logo], file: g.name };
+    if (id === g.id) return { id: id, paint: D.paint(null, g), from: "웹 발제문 목차", date: "", title: g.name, url: g.home, core: sentences(g.lede), logos: [g.logo], tones: [g.tone], file: g.name };
     const r = g.rounds.find(function (x) { return idOf(g, x) === id; });
-    return r && { id: id, paint: D.paint(r, g), accent: r.accent, from: g.name, date: [r.date, dayName(r.date)].filter(Boolean).join(" "), title: r.title, url: url(g, r), core: r.core || [], strokes: r.strokes, logos: [g.logo], file: g.name + "_" + r.title };
+    return r && { id: id, paint: D.paint(r, g), accent: r.accent, from: g.name, date: [r.date, dayName(r.date)].filter(Boolean).join(" "), title: r.title, url: url(g, r), core: r.core || [], strokes: r.strokes, logos: [g.logo], tones: [g.tone], file: g.name + "_" + r.title };
   }
 
   function open(id, from) {
@@ -159,7 +166,10 @@
     now = it; opener = from || null;
     it.qr = window.HubQR.encode(it.url);
     put($(".show-from"), [it.from].concat(it.date || []).map(function (t) { return el("span", { text: t }); }));
-    D.dress($(".show-text"), it.paint); show.style.setProperty("--cv-ink", it.paint.ink);
+    D.dress($(".show-text"), it.paint);
+    if (!$(".show-text .sky")) $(".show-text").prepend(        // 「닫기」와 그림, 제목이 놓이는 자리는 비운다
+      D.sky([[2, 14, 128, 200, "blue"], [30, 8, 46, 20, "orange"], [48, 24, 26, 120, "green"], [66, 11, 56, 80, "pink"]], 390, "narrow"),
+      D.sky([[3, 10, 250, 200, "blue"], [30, 6, 84, 20, "orange"], [72, 7, 56, 250, "yellow"], [89, 17, 116, 120, "pink"], [86, 41, 74, 60, "green"]], 1440, "wide"));
     put($(".show-title"), titled(it));
     $(".show-text").classList.toggle("long", it.title.length > 12);
     put($(".show-core"), it.core.map(function (l) { return el("span", { text: l }); }));
@@ -287,7 +297,7 @@
     const it = now;
     (b.dataset.do === "qr"
       ? save(window.HubQR.canvas(it.qr, { px: 1200, quiet: 4, ink: "#000000", paper: "#ffffff" }), it.file + "_QR")
-      : window.HubCard.make({ from: it.from, date: it.date, title: it.title, accent: it.accent, paint: it.paint, url: bare(it.url), logos: it.logos, strokes: it.strokes }, it.qr).then(function (cv) { return save(cv, it.file + "_QR카드"); })
+      : window.HubCard.make({ from: it.from, date: it.date, title: it.title, accent: it.accent, paint: it.paint, url: bare(it.url), logos: it.logos, tones: it.tones, strokes: it.strokes }, it.qr).then(function (cv) { return save(cv, it.file + "_QR카드"); })
     ).catch(function () { tell("저장하지 못했어요. 한 번 더 눌러 주세요", 6000); });
   });
 

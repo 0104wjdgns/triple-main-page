@@ -1,5 +1,5 @@
 /* ============================================================
-   필로소피 데이뉴스: 큰 이미지 한 점과, 다음 소식이 흘러오는 띠.
+   필로소피 데이뉴스: 포스터 한 장과 둘레의 행성 무늬, 다음 소식이 흘러오는 띠.
    - 시계는 띠 하나다. 띠가 천천히 왼쪽으로 흐르고, 작은 그림이 왼쪽 끝에 닿으면 그 소식이 위에 크게 걸린다.
    - 작은 그림을 누르면 띠가 거기까지 빨리 흘러가 바로 걸린다. 큰 이미지를 누르면 그 소식이 열린다.
    - 띠에 마우스를 올리거나 손을 댄 동안, 글쇠로 고르는 동안, 화면에서 벗어난 동안, 「멈춤」을 누르면 멈춘다.
@@ -12,15 +12,19 @@
   const box = document.querySelector(".news"), $ = function (s) { return box.querySelector(s); };
   const stage = $(".news-now"), band = $(".news-band"), ul = $(".news-band ul"), hold = $(".news-hold");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  // 둘레의 행성: [가로 %, 세로 %, 지름, 기울기, 색]. 색마다 마주 보는 두 자리에 둔다
+  const WIDE = [[2, 62, 350, 200, "blue"], [9.5, 15, 104, 20, "orange"], [15.5, 32, 48, 140, "green"], [15.2, 91, 66, 80, "pink"],
+    [94.5, 17, 176, 120, "pink"], [86, 34, 76, 250, "yellow"], [93, 70, 236, 60, "green"], [84, 92, 58, 190, "blue"], [83.5, 9, 50, 300, "orange"]];
+  const NARROW = [[-3, 50, 140, 200, "blue"], [8, 12, 48, 20, "orange"], [6, 89, 54, 80, "pink"], [99, 16, 104, 120, "pink"], [93, 50, 44, 250, "yellow"], [98, 82, 120, 60, "green"]];
   let items = [], n = 0, at = -1, run = null, gliding = 0;
   const held = {};
 
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
-  // 그림칸: 사진은 칸을 채우고, 글이 있는 포스터(whole)는 온전히, 사진이 없는 소식은 핵심 낱말
+  // 손으로 그은 포스터 한 장: 사진은 종이를 채우고, 글이 있는 포스터(whole)는 온전히, 사진이 없는 소식은 핵심 낱말. 테두리는 소식 차례대로 한 색씩 (데이뉴스 화면과 같은 차례)
+  const TONES = ["orange", "yellow", "blue", "pink", "green"];
   function picture(it, small) {
-    const p = el("span", "pic" + (it.whole ? " whole" : ""));
-    p.setAttribute("aria-hidden", "true");
+    const D = window.HubDraw, col = D.colors[it.tone], p = el("span", "pic" + (it.whole ? " whole" : ""));
     if (it.img) {
       const im = el("img");
       im.alt = ""; im.decoding = "async"; im.draggable = false; im.style.objectPosition = it.pos;
@@ -31,7 +35,10 @@
       w.style.setProperty("--n", (it.word || it.kind).length);
       p.classList.add("word"); p.append(w);
     }
-    return p;
+    p.style.cssText = "position:absolute;inset:0";
+    const out = D.poster(it.title, col, [p]);
+    out.setAttribute("aria-hidden", "true");
+    return out;
   }
   function big(it) {
     const a = el("a", "now"), t = el("span", "now-text");
@@ -137,9 +144,15 @@
 
   // 소식이 늦으면 기다리지 않고 세 모임부터 보인다
   setTimeout(function () { if (!box.classList.contains("is-on")) box.classList.add("is-bare"); }, 2500);
-  fetch("news/latest.json").then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (day) {
+  // 손글씨가 도착한 뒤에 건다. 다른 글씨로 먼저 떴다가 바뀌면 화면이 밀린다 (1.2초까지만 기다린다)
+  function hand(day) {
+    if (!document.fonts || !document.fonts.load) return day;
+    const words = document.querySelector(".mast").textContent + box.textContent + "월일" + day.date + day.items.map(function (it) { return it.title + it.sub + it.by + it.kind + (it.word || ""); }).join("");
+    return Promise.race([document.fonts.load('24px "Nanum Pen Script"', words).catch(function () {}), new Promise(function (ok) { setTimeout(ok, 1200); })]).then(function () { return day; });
+  }
+  fetch("news/latest.json").then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(hand).then(function (day) {
     const d = day.date.split("-").map(Number);
-    items = day.items.map(function (it, i) { return Object.assign({ href: "news/" + day.date + "/" + (i + 1) + "/" }, it); });
+    items = day.items.map(function (it, i) { return Object.assign({ href: "news/" + day.date + "/" + (i + 1) + "/", tone: TONES[i % 5] }, it); });
     n = items.length;
     $(".news-day").textContent = d[1] + "월 " + d[2] + "일";
     $(".news-day").dateTime = day.date;
@@ -147,6 +160,7 @@
     const first = [items.findIndex(function (x) { return x.img && x.kind === "전시"; }), items.findIndex(function (x) { return x.img; }), 0].find(function (i) { return i >= 0; });
     items = items.slice(first).concat(items.slice(0, first));
     stage.replaceChildren.apply(stage, items.map(big));
+    box.prepend(window.HubDraw.sky(WIDE, 1440, "wide"), window.HubDraw.sky(NARROW, 390, "narrow"));
     box.classList.remove("is-bare"); box.classList.add("is-on");
     show(0); lay();
     let w = innerWidth;

@@ -1,7 +1,7 @@
 /* ============================================================
    딸린 방 둘. 내용은 모두 rounds.js와 sync.js에서 온다
    - 질문의 방(questions/): 회차의 핵심 질문을 한 화면에 하나씩. 같은 질문을 나눈 모임이 둘이면 한 번만 걸고 둘 다 적는다
-   - 모임 소개(about/):     모임마다 소개와 그동안의 그림
+   - 모임 소개(about/):     모임마다 소개와 그동안의 포스터
    ============================================================ */
 (function () {
   "use strict";
@@ -45,7 +45,7 @@
   // 가장 긴 줄의 너비(글자 크기를 1로 볼 때). 적힌 줄이 그대로 한 줄에 들어가게 글자 크기를 맞춘다
   function span(lines) {
     return Math.max.apply(null, lines.map(function (l) {
-      return Array.from(l).reduce(function (n, c) { return n + (c === " " ? 0.3 : /[.,?!]/.test(c) ? 0.4 : 0.98); }, 0);
+      return Array.from(l).reduce(function (n, c) { return n + (c === " " ? 0.24 : /[.,?!]/.test(c) ? 0.28 : 0.72); }, 0);
     }));
   }
   function questions(main) {
@@ -64,8 +64,7 @@
         el("a", { class: "q-next link", href: "#" + (next ? id(next) : id(list[0])), text: next ? "다음 질문" : "처음 질문으로" })
       ]);
       box.style.setProperty("--n", span(x.lines).toFixed(2));
-      box.style.setProperty("--last", x.g.hall.tone);           // 여섯째 획은 그 모임의 색
-      return box;
+      return D.dress(box, D.paint(x.r, x.g));
     }));
     index.replaceChildren.apply(index, list.map(function (x) { return el("a", { href: "#" + id(x), text: x.r.title }); }));
 
@@ -83,16 +82,17 @@
   /* ---------- 모임 소개 ---------- */
   function groups(main) {
     main.replaceChildren.apply(main, G.map(function (g) {
-      return el("section", { class: "g", "aria-labelledby": g.id, style: "--last:" + g.hall.tone }, [
+      return el("section", { class: "g", "aria-labelledby": g.id }, [
         el("h2", { id: g.id, text: g.name }),
         el("p", { class: "g-line", text: g.lede }),
         g.more && el("p", { class: "g-line", text: g.more }),
         el("a", { class: "g-home link", href: g.home, text: g.name + " 첫 화면" }),
         el("ul", { class: "works" }, g.rounds.map(function (r) {
-          return el("li", {}, [door(g, r, {}, [
-            r.strokes && D.svg(r.strokes),
-            el("b", { text: r.title }), el("small", { text: r.date })
-          ])]);
+          const p = D.paint(r, g);
+          return D.dress(el("li", { class: "work" }, [door(g, r, { class: "cover" + (r.title.length > 14 ? " long" : "") }, [D.poster(idOf(g, r), p.line, [
+            el("span", { class: "cover-obj" }, [r.strokes && D.svg(r.strokes)]),
+            el("span", { class: "cover-t" }, [el("span", {}, D.parts(r).map(function (x) { return el("span", { class: x[1] ? "hue" : null, text: x[0] }); }))])
+          ])]), el("small", { text: r.date })]), p);
         }))
       ]);
     }));

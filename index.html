@@ -26,10 +26,9 @@
   <link rel="preconnect" href="https://egonuts-stack-app.vercel.app" />
   <link rel="preconnect" href="https://planet-of-philosophy-kr.vercel.app" />
   <link rel="preconnect" href="https://thaumazein-readersclub.vercel.app" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/hub.css" />
-  <noscript><style>.news { min-height: 0 !important; } .mast .qr-btn, .soon, .menu a[href^="#"] { display: none !important; } .menu-room { display: flex !important; }</style></noscript>
-  <noscript><style>.qr-btn { display: none !important; } .fold:empty ~ .strip { display: block; } .fold:empty ~ .rooms { display: flex; } .strip-go { visibility: visible !important; }</style></noscript>
+  <noscript><style>.news { min-height: 0 !important; } .news-head { visibility: visible !important; } .mast .qr-btn, .soon, .menu a[href^="#"] { display: none !important; } .menu-room { display: flex !important; }</style></noscript>
 </head>
 <body class="hub">
   <header class="mast">
@@ -44,7 +43,7 @@
   </header>
 
   <main>
-    <!-- 필로소피 데이뉴스: 큰 이미지 한 점과, 다음 소식이 흘러오는 띠. 소식은 assets/strip.js가 news/latest.json에서 읽어 넣는다 -->
+    <!-- 필로소피 데이뉴스: 포스터 한 장과 둘레의 행성 무늬, 다음 소식이 흘러오는 띠. 소식은 assets/strip.js가 news/latest.json에서 읽어 넣는다 -->
     <section class="news" aria-labelledby="news-name">
       <div class="news-head">
         <h2 id="news-name">필로소피 데이뉴스</h2>
@@ -56,7 +55,7 @@
       <div class="news-band"><ul></ul></div>
     </section>
 
-    <!-- 세 모임: 모임마다 한 줄, 발제문 표지를 나란히 건다 (hub.js) -->
+    <!-- 세 모임: 모임마다 한 줄, 발제문 포스터를 나란히 건다 (hub.js) -->
     <div class="halls"></div>
     <noscript>
       <ul class="plain">
