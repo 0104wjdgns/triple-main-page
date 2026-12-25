@@ -27,10 +27,12 @@ https://triple-main-page.vercel.app/
 | `/#egonuts` · `/#planet` · `/#readers` | 휴대폰에서 그 모임부터 |
 | `/?qr=egonuts/on-avoidance` | 그 회차의 QR 화면을 바로 띄운다. 모임에서 화면에 띄워 둘 때 쓴다 |
 | `/?qr=planet` · `/?qr=hub` | 모임 목차 · 이 페이지의 QR |
+| `/questions/` | 질문의 방. 회차의 핵심 질문을 한 화면에 하나씩. `/questions/#planet/on-love`처럼 그 질문부터 열 수 있다 |
+| `/about/` | 모임 소개와 그동안의 그림 |
 
 ## 필로소피 데이뉴스
 
-맨 위 띠를 누르면 들어간다. 철학·전시·프로그램·영화 소식을 하루 3~5건, 3초마다 한 장씩 넘겨 보여 준다.
+첫 화면의 사진 한 점(휴대폰은 회차 목록 아래)을 누르면 그 소식이, 「모두 보기」를 누르면 그날의 소식이 열린다. 철학·전시·프로그램·영화 소식을 하루 3~5건, 3초마다 한 장씩 넘겨 보여 준다.
 
 | 주소 | 하는 일 |
 |---|---|
@@ -49,7 +51,9 @@ assets/hub.css      디자인과 색
 assets/hub.js       목록 그리기 · 모임 넘기기 · QR 화면 · 저장
 assets/qr.js        QR 만들기 (외부 서비스 없음)
 assets/card.js      저장용 QR 카드 1080×1350
-assets/strip.js     맨 위 데이뉴스 띠 (news/latest.json을 읽는다)
+assets/strip.js     첫 화면의 데이뉴스 한 점 (news/latest.json을 읽는다)
+assets/leave.js     발제문으로 넘어갈 때 불이 꺼지는 장면
+assets/rooms.js     질문의 방(questions/)과 모임 소개(about/). 디자인은 rooms.css
 assets/draw.js      회차 그림(여섯 획)
 assets/sync.js      세 목차를 읽어 새 회차 더하기
 assets/logo-*.png   로고 (투명 바탕 한 색 — 화면에서 먹색으로 물든다)

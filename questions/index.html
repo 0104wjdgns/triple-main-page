@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>질문의 방</title>
+  <meta name="description" content="세 모임의 발제문에 걸린 질문을 한 화면에 하나씩 걸었어요" />
+  <meta name="theme-color" content="#f2bb16" />
+  <meta name="color-scheme" content="only light" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="웹 발제문" />
+  <meta property="og:title" content="질문의 방" />
+  <meta property="og:description" content="세 모임의 발제문에 걸린 질문을 한 화면에 하나씩 걸었어요" />
+  <meta property="og:url" content="https://triple-main-page.vercel.app/questions/" />
+  <meta property="og:image" content="https://triple-main-page.vercel.app/og.png?v=2" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../icon-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/hub.css" />
+  <link rel="stylesheet" href="../assets/rooms.css" />
+</head>
+<body class="room room-q">
+  <header class="wall">
+    <h1>질문의 방</h1>
+    <p class="wall-line">세 모임의 발제문에 걸린 질문이에요.</p>
+    <nav class="wall-index" aria-label="질문 목록"></nav>
+    <a class="wall-home link" href="../">웹 발제문으로</a>
+  </header>
+  <main class="qs"></main>
+  <noscript><p class="none">자바스크립트를 켜야 보여요. 발제문은 각 모임의 첫 화면에도 있어요.
+    <a href="https://egonuts-stack-app.vercel.app/">에고너츠</a> <a href="https://planet-of-philosophy-kr.vercel.app/">철학의 별</a> <a href="https://thaumazein-readersclub.vercel.app/">타우마제인 리더스클럽</a></p></noscript>
+
+  <script src="../assets/rounds.js" defer></script>
+  <script src="../assets/draw.js" defer></script>
+  <script src="../assets/sync.js" defer></script>
+  <script src="../assets/leave.js" defer></script>
+  <script src="../assets/rooms.js" defer></script>
+</body>
+</html>

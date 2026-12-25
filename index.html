@@ -29,29 +29,33 @@
   <link rel="stylesheet" href="assets/hub.css" />
 </head>
 <body>
-  <!-- 필로소피 데이뉴스로 들어가는 띠. 오늘의 제목은 assets/strip.js가 news/latest.json에서 읽어 넣는다 -->
-  <a class="strip" href="news/">
-    <span class="strip-pic" aria-hidden="true"></span>
-    <span class="strip-t">전시, 철학 뉴스, 프로그램, 영화 소식</span>
-    <span class="strip-name">필로소피 데이뉴스 <time></time></span>
-  </a>
   <header class="mast">
     <h1>웹 발제문</h1>
     <button class="qr-btn" type="button" data-qr="hub" aria-label="이 페이지의 QR 코드 띄우기">QR</button>
     <p class="mast-line">세 모임의 발제문을 한 장에 모았어요.</p>
+    <nav class="rooms" aria-label="더 둘러보기"><a href="questions/">질문의 방</a><a href="about/">모임 소개</a></nav>
   </header>
 
-  <!-- 넓은 화면에 크게 걸리는 한 점: 다가오는 회차, 또는 마우스가 놓인 회차 (hub.js) -->
-  <a class="feature" hidden>
-    <span class="feature-text">
-      <span class="feature-t"></span>
-      <span class="feature-d"></span>
-      <span class="feature-q"></span>
-    </span>
-    <span class="feature-obj" aria-hidden="true"></span>
-  </a>
+  <!-- 넓은 화면: 다가오는 회차, 또는 마우스가 놓인 회차 (hub.js) -->
+  <section class="feature" aria-labelledby="feature-t" hidden>
+    <div class="feature-obj" aria-hidden="true"></div>
+    <h2 class="feature-t" id="feature-t"><a class="feature-go"></a></h2>
+    <p class="feature-d"></p>
+    <p class="feature-q"></p>
+    <p class="feature-act"><span class="open" aria-hidden="true">발제문 열기</span><button class="qr-btn" type="button">QR</button></p>
+  </section>
   <nav class="tabs" aria-label="모임"></nav>
   <main class="fold"></main>
+
+  <!-- 필로소피 데이뉴스에서 고른 한 점. 오늘의 소식은 assets/strip.js가 news/latest.json에서 읽어 넣는다 -->
+  <section class="strip" aria-label="필로소피 데이뉴스">
+    <a class="strip-go" href="news/">
+      <span class="strip-pic" aria-hidden="true"></span>
+      <span class="strip-t">전시, 철학 뉴스, 프로그램, 영화 소식</span>
+      <span class="strip-name">필로소피 데이뉴스 <time></time></span>
+    </a>
+    <a class="strip-all" href="news/">오늘 소식 모두 보기</a>
+  </section>
 
   <noscript>
     <ul class="plain">
@@ -87,6 +91,7 @@
   <script src="assets/draw.js" defer></script>
   <script src="assets/card.js" defer></script>
   <script src="assets/sync.js" defer></script>
+  <script src="assets/leave.js" defer></script>
   <script src="assets/hub.js" defer></script>
   <script src="assets/strip.js" defer></script>
 </body>

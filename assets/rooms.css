@@ -1,0 +1,68 @@
+/* Hallmark · genre: editorial · theme: custom (hub.css) · shape: one question per screen, and a hang of every drawing · job: visit · hero: the question itself · nav: 노란 벽의 목록 · footer: 없음 · signature: 표지의 질문을 벽 글귀로 · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: P, 질문만 걸면 어디서 온 말인지 알 수 없었다; 회차 제목과 모임을 표찰로 아래에 달았다 */
+/* ============================================================
+   딸린 방 둘(질문의 방 · 모임 소개). 색과 글자는 hub.css의 것을 그대로 쓴다
+   ============================================================ */
+.room { display: block; }
+.wall { padding: calc(20px + env(safe-area-inset-top)) var(--side) 12px; background: var(--yellow); scroll-snap-align: start; }
+.wall h1 { font-size: clamp(2.8rem, 12vw, 3.4rem); font-weight: 300; letter-spacing: -.04em; line-height: 1.2; text-wrap: balance; }
+.wall-line { margin-top: 4px; color: var(--on-yellow); }
+.wall-home { display: inline-flex; align-items: center; min-height: 44px; }
+.wall-index { display: none; }
+.none { padding: 40px var(--side); }
+.none a { display: block; padding: 8px 0; text-decoration: underline; }
+.room b { font-weight: 500; }
+.room small { color: var(--soft); font-size: var(--small); }
+
+/* ---------- 질문의 방 ---------- */
+.q { display: grid; grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr); align-content: center; container-type: inline-size; min-height: 88vh; min-height: 88svh; margin: 0 var(--side); padding: 24px 0 8px; outline: 0; scroll-snap-align: start; }
+.q + .q { border-top: 1px solid var(--line); }
+.q-obj { align-self: end; width: 112px; height: 112px; margin: 0 0 28px -8px; --last: var(--gold); --sw: 1.9; }
+.q:not(.on) .obj-draw path { animation-play-state: paused; }
+.q-t { min-width: 0; font-size: clamp(1rem, calc(100cqw / var(--n)), 1.7rem); font-weight: 300; letter-spacing: -.02em; line-height: 1.7; overflow-wrap: break-word; }
+.q-t span { display: block; }
+.q-from { display: flex; flex-wrap: wrap; gap: 4px 40px; margin-top: 24px; }
+.q-from a { display: grid; padding: 8px 0; line-height: 1.6; }
+.q-next { align-self: end; justify-self: start; display: flex; align-items: center; min-height: 44px; }
+
+/* ---------- 모임 소개 ---------- */
+.g { padding: 48px var(--side) 0; }
+.g:last-child { padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
+.g h2 { min-width: 0; margin-bottom: 8px; font-size: clamp(1.8rem, 7.6vw, 2.2rem); font-weight: 300; letter-spacing: -.03em; line-height: 1.3; }
+.g-line { text-wrap: pretty; }
+.g-home { display: inline-flex; align-items: center; min-height: 44px; }
+.works { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 28px 20px; margin-top: 12px; padding: 24px 0 0; border-top: 1px solid var(--ink); }
+.works a { display: grid; justify-items: start; line-height: 1.5; }
+.works .obj { width: 88px; height: 88px; margin: 0 0 12px -8px; --last: var(--gold); --sw: 2.2; }
+.works b { text-wrap: balance; }
+
+.q-from a:active b, .works a:active b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+@media (hover: hover) { .q-from a:hover b, .works a:hover b, .wall-index a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; } }
+@media (min-height: 560px) { html:has(.room-q) { scroll-snap-type: y proximity; } }
+@media (min-width: 600px) and (max-width: 1099px) { .q-t { font-size: clamp(1.7rem, calc(100cqw / var(--n)), 2.4rem); } .q-obj { width: 144px; height: 144px; } }
+
+/* ---------- 넓은 화면: 왼쪽 노란 벽은 서 있고 오른쪽만 넘어간다 ---------- */
+@media (min-width: 1100px) {
+  .room { display: grid; grid-template: auto / minmax(0, 31fr) minmax(0, 69fr); }
+  .wall { position: sticky; top: 0; display: flex; flex-direction: column; align-items: flex-start; height: 100svh; padding: calc(var(--top) - 8px) var(--side) calc(var(--top) - 12px) var(--edge); }
+  .wall h1 { font-size: clamp(3.6rem, 5.3vw, 5rem); }
+  .wall-line { margin-top: 8px; }
+  .wall-index { display: grid; margin-top: clamp(16px, 4svh, 40px); }
+  .wall-index a { padding: 4px 0; color: var(--on-yellow); }
+  .wall-index a[aria-current] { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+  .wall-home { margin-top: auto; }
+  .q { min-height: 100vh; min-height: 100svh; margin: 0 var(--edge) 0 var(--side); padding: var(--top) 0 calc(var(--top) - 12px); }
+  .q + .q { border-top: 0; }
+  .q-obj { width: clamp(112px, 20svh, 168px); height: clamp(112px, 20svh, 168px); margin-bottom: clamp(20px, 4svh, 40px); --sw: 1.7; }
+  .q-t { font-size: clamp(1.8rem, calc(100cqw / var(--n)), 2.9rem); line-height: 1.6; }
+  .q-from { margin-top: clamp(20px, 4svh, 36px); }
+  .g { display: grid; grid-template-columns: minmax(0, 1fr); padding: var(--top) var(--edge) 0 var(--side); }
+  .g + .g { padding-top: 72px; }
+  .g:last-child { padding-bottom: 96px; }
+  .g h2 { font-size: clamp(2.2rem, 3.4vw, 3.2rem); }
+  .g-home { justify-self: start; }
+  .works { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 40px 28px; padding-top: 28px; }
+  .works .obj { width: 112px; height: 112px; --sw: 1.9; }
+}
+@media (min-width: 1100px) and (max-width: 1240px) { .room { grid-template-columns: minmax(0, 27fr) minmax(0, 73fr); } .wall h1 { font-size: 2.8rem; } }
+@media (min-width: 1660px) { .room { grid-template-columns: calc(var(--edge) + 460px + var(--side)) minmax(0, 1fr); } }

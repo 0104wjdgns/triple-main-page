@@ -4,8 +4,11 @@
      그림·핵심 질문은 그 회차 폴더의 round.json에서 읽는다.
    - round.json이 없는 회차거나 직접 다듬고 싶을 때만 여기에 적는다. 여기 적은 값이 먼저다.
    - 색은 여기에 없다. 이 페이지의 색은 셋(노랑 · 먹 · 흰 벽)뿐이고 hub.css의 :root에만 적는다.
+   - more    모임 소개(about/)에만 덧붙이는 글. 없으면 lede만 보인다
    - path    모임 주소(home) 뒤의 경로        date  YYYY.MM.DD (날을 모르면 YYYY.MM)
      core    표지 핵심 질문 줄들              note  그림 이름
+     ask     질문의 방에 걸 질문 줄들 (core가 질문이 아닐 때만)
+     review  활동 후기 주소 (목차에 올라오면 sync.js가 저절로 붙인다)
      strokes 200×200 안의 여섯 획. 여섯째만 밝은 색
    ============================================================ */
 // 이 페이지 자신의 QR 화면과 카드 (그림: 세 폭으로 접은 종이)
@@ -146,6 +149,7 @@ window.HUB_GROUPS = [
     home: "https://thaumazein-readersclub.vercel.app/",
     logo: "assets/logo-readers.png",
     lede: "달마다 주제 하나. 함께 읽고 이야기하는 발제문 모음이에요.",
+    more: "(재)타우마제인 인문철학재단의 모임이에요.",
     rounds: [
       {
         path: "season6/recognition/", title: "인정욕구에 관하여", date: "2026.12.26", note: "웃는 수사슴",
@@ -173,7 +177,9 @@ window.HUB_GROUPS = [
       },
       {
         path: "season6/family/", title: "가족과 개인의 삶, 무엇을 우선해야 하는가?", date: "2026.10.05", note: "창 하나에 불이 켜진 집",
+        review: "https://thaumazein.kr/readers-club/%ea%b0%80%ec%a1%b1%ea%b3%bc-%ea%b0%9c%ec%9d%b8%ec%9d%98-%ec%82%b6-%eb%ac%b4%ec%97%87%ec%9d%84-%ec%9a%b0%ec%84%a0%ed%95%b4%ec%95%bc-%ed%95%98%eb%8a%94%ea%b0%80/",
         core: ["영화 〈크레이머 대 크레이머〉"],
+        ask: ["가족과 개인의 삶,", "무엇을 우선해야 하는가?"],
         strokes: [
           "M24 98 L100 32 L176 98",
           "M42 84 L42 174 M158 84 L158 174",
@@ -185,6 +191,7 @@ window.HUB_GROUPS = [
       },
       {
         path: "season6/selfishness/", title: "사랑과 이기심", date: "2026.09.11", note: "반으로 가른 사과",
+        review: "https://thaumazein.kr/readers-club/%ec%9d%b4%ea%b8%b0%ec%8b%ac-%ed%98%b9%ec%9d%80-%ec%9e%90%ea%b8%b0%ec%95%a0%eb%8a%94-%ec%82%ac%eb%9e%91%ec%9d%84-%ec%a0%80%ed%95%b4%ed%95%98%eb%8a%94%ea%b0%80-%ea%b0%80%eb%8a%a5%ec%bc%80-%ed%95%98/",
         core: ["이기심 혹은 자기애는 사랑을 저해하는가?", "오히려 사랑을 가능하게 하는가?"],
         strokes: [
           "M100 60 C82 44 46 48 38 84 C30 124 60 174 88 174 C94 174 97 171 100 171",

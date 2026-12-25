@@ -2,6 +2,7 @@
    새 회차 저절로 받아 오기
    - 세 모임의 목차 페이지를 읽어, rounds.js에 없는 회차가 있으면 목록에 더한다.
    - 그림 · 핵심 질문은 그 회차 폴더의 round.json에서 읽는다.
+   - 목차에 「활동 후기」 링크가 생기면 그것도 그 회차에 붙인다 (리더스클럽).
    - 한 번 찾은 회차는 이 기기에 적어 두어 다음엔 바로 보인다.
    - 목차를 읽지 못해도(인터넷 · 주소 문제) 아무 일도 일어나지 않는다. rounds.js에 적힌 회차는 지우지 않는다.
    ============================================================ */
@@ -33,10 +34,19 @@
       out.push({
         path: new URL(link.getAttribute("href"), home).pathname.slice(1),
         title: title,
-        date: when(text(li.querySelector(".d, .month, time")), li)
+        date: when(text(li.querySelector(".d, .month, time")), li),
+        review: after(li, home)
       });
     });
     return out;
+  }
+  // 모임이 끝난 뒤 올라오는 후기: 다른 곳(https)으로 가는 「후기」 링크
+  function after(li, home) {
+    const a = Array.from(li.querySelectorAll("a[href]")).find(function (x) {
+      const u = new URL(x.getAttribute("href"), home);
+      return u.protocol === "https:" && u.origin !== new URL(home).origin && /후기/.test(x.textContent);
+    });
+    return a ? a.href : undefined;
   }
   // "2026.12.06"은 그대로, "1월"은 그 기수 머리글("6기 · 2026.9 – 2027.2")에서 해를 찾는다
   function when(s, li) {
@@ -72,11 +82,20 @@
     g.found = found.filter(function (r) { return r && r.path && r.title && !own.has(r.path); });
     g.rounds = sort(g.fixed.concat(g.found));
   }
+  // 목차에서 찾은 후기 주소를 회차에 붙인다. 새로 붙은 것이 있으면 true
+  function note(g, notes) {
+    let more = false;
+    g.rounds.forEach(function (r) {
+      const u = notes[r.path];
+      if (!r.review && typeof u === "string" && u.indexOf("https://") === 0) { r.review = u; more = true; }
+    });
+    return more;
+  }
 
   // 지난번에 찾아 둔 회차를 바로 더한다
   function recall(groups) {
     const k = kept();
-    groups.forEach(function (g) { g.fixed = g.rounds.slice(); place(g, k[g.id] || []); });
+    groups.forEach(function (g) { g.fixed = g.rounds.slice(); place(g, k[g.id] || []); note(g, k[g.id + ":after"] || {}); });
   }
   // 목차를 다시 읽어 바뀐 모임마다 onChange(group, 새로 생긴 회차들). 목차에서 빠진 회차는 여기서도 빠진다
   function run(groups, onChange) {
@@ -85,9 +104,11 @@
         const all = read(html, g.home), own = paths(g.fixed), seen = paths(g.found), before = JSON.stringify(g.found);
         if (!all.length) return null;
         return Promise.all(all.filter(function (r) { return !own.has(r.path); }).map(function (r) { return enrich(r, g.home); })).then(function (found) {
-          if (JSON.stringify(found) === before) return;
-          place(g, found);
-          const k = kept(); k[g.id] = g.found; keep(k);
+          const fresh = JSON.stringify(found) !== before, notes = {};
+          all.forEach(function (r) { if (r.review) notes[r.path] = r.review; });
+          if (fresh) place(g, found);
+          if (!note(g, notes) && !fresh) return;
+          const k = kept(); k[g.id] = g.found; k[g.id + ":after"] = notes; keep(k);
           onChange(g, g.found.filter(function (r) { return !seen.has(r.path); }));
         });
       }).catch(function () { /* 못 읽으면 있던 목록 그대로 */ });

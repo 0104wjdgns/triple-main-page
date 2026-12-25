@@ -1,7 +1,7 @@
 /* ============================================================
    웹 발제문 메인: 세 모임의 발제문을 한 전시실에
-   - 넓은 화면: 다가오는 회차 한 점이 크게 걸리고, 아래에 세 모임의 목록. 회차에 마우스를 올리면 걸린 것이 그 회차로 바뀐다.
-   - 휴대폰:    한 모임씩 넘긴다. 모임마다 한 점씩 걸린다.
+   - 넓은 화면: 위에는 다가오는 회차의 제목과 질문, 아래에는 세 모임의 목록. 회차에 마우스를 올리면 위가 그 회차로 바뀐다.
+   - 휴대폰:    한 모임씩 넘긴다. 모임마다 한 점씩 걸리고, 처음 넘겨 볼 때 그림이 한 번 그려진다.
    - 모든 링크에 QR 화면. 주소 끝에 ?qr=모임/회차 가 붙어, 그 주소를 열면 QR이 바로 뜬다.
    ============================================================ */
 (function () {
@@ -54,6 +54,11 @@
   }
   // "내일 12.26" · "2026.12.06"
   function dateOf(r) { const s = soon(r); return s ? s + " " + r.date.slice(5) : r.date || ""; }
+  // 크게 걸 때: "내일 12.26" · "지난 모임 2026.12.12" · "다음 모임 2027.01.24"
+  function stateOf(r) {
+    const n = daysTo(r.date);
+    return n == null || soon(r) ? dateOf(r) : (n < 0 ? "지난 모임 " : "다음 모임 ") + r.date;
+  }
   // 제목은 쉼표에서 먼저 줄이 바뀐다
   function phrases(s) { return s.split(/(?:, )/).map(function (p, i, all) { return el("span", { class: "ph", text: i < all.length - 1 ? p + ", " : p }); }); }
   function lines(r) { return (r.core || []).map(function (l) { return el("span", { text: l + " " }); }); }
@@ -64,6 +69,7 @@
         el("span", { class: "t", text: r.title }),
         el("span", { class: "d", text: dateOf(r) })
       ]),
+      r.review && el("a", { class: "review", href: r.review, target: "_blank", rel: "noopener", "aria-label": "「" + r.title + "」 활동 후기, 새 창", text: "활동 후기" }),
       qrBtn(idOf(g, r), "「" + r.title + "」 QR 코드 띄우기")
     ]);
     li.round = r;
@@ -82,7 +88,12 @@
           el("h2", { id: g.id + "-name" }, [el("a", { href: g.home, text: g.name })]),
           qrBtn(g.id, g.name + " 목차 QR 코드 띄우기")
         ]),
-        el("div", { class: "art", "aria-hidden": "true" }, [el("p", { class: "core" }), el("div", { class: "art-obj" })]),
+        el("a", { class: "art" }, [
+          el("span", { class: "core" }),
+          el("span", { class: "art-d" }),
+          el("span", { class: "open", text: "발제문 열기" }),
+          el("span", { class: "art-obj", "aria-hidden": "true" })
+        ]),
         el("ul", { class: "list" })
       ])
     ]);
@@ -90,10 +101,12 @@
     return g.el;
   }
   // 휴대폰: 모임마다 거는 한 점
-  function hang(g) {
-    const r = next(g), q = $(".core", g.el), obj = $(".art-obj", g.el);
-    q.replaceChildren.apply(q, lines(r));
-    obj.replaceChildren.apply(obj, r.strokes ? [D.svg(r.strokes)] : []);
+  function hang(g, draw) {
+    const r = next(g), a = $(".art", g.el);
+    a.round = r; a.href = url(g, r); a.setAttribute("aria-label", r.title + ", " + stateOf(r) + ", 발제문 열기");
+    $(".core", a).replaceChildren.apply($(".core", a), lines(r));
+    $(".art-d", a).textContent = stateOf(r);
+    $(".art-obj", a).replaceChildren.apply($(".art-obj", a), r.strokes ? [D.svg(r.strokes, { draw: draw, step: 0.12, dur: 0.7 })] : []);
   }
   // 핵심 질문은 표지에 적힌 줄대로. 폭이 좁아 한 줄이라도 넘치면 이어서 흐르게 한다
   function flow() {
@@ -104,15 +117,17 @@
     });
   }
 
-  // 넓은 화면: 크게 거는 한 점. 세 모임을 통틀어 가장 가까운 회차부터
-  const feature = $(".feature");
+  // 넓은 화면의 위쪽: 세 모임을 통틀어 가장 가까운 회차부터
+  const feature = $(".feature"), open1 = $(".feature-go");
   function show1(g, r, draw) {
     if (feature.round === r) return;
-    feature.round = r; feature.hidden = false; feature.href = url(g, r);
-    $(".feature-t").replaceChildren.apply($(".feature-t"), phrases(r.title));
-    $(".feature-d").textContent = [g.name].concat(dateOf(r) || []).join(", ");
+    feature.round = open1.round = r; feature.hidden = false; open1.href = url(g, r);
+    open1.replaceChildren.apply(open1, phrases(r.title));
+    $(".feature-d").textContent = [g.name].concat(stateOf(r) || []).join(", ");
     $(".feature-q").replaceChildren.apply($(".feature-q"), lines(r));
     $(".feature-obj").replaceChildren.apply($(".feature-obj"), r.strokes ? [D.svg(r.strokes, { draw: draw && !calm.matches, step: 0.12, dur: 0.8 })] : []);
+    const q = $(".feature-act .qr-btn");
+    q.dataset.qr = idOf(g, r); q.setAttribute("aria-label", "「" + r.title + "」 QR 코드 띄우기");
     flow();
   }
   function nearest() {
@@ -144,6 +159,7 @@
       const a = tabs.children[k];
       if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
     });
+    if (!wide.matches && !G[i].drawn) { G[i].drawn = true; hang(G[i], !calm.matches && !store.get("triple-seen-" + G[i].id)); flow(); store.set("triple-seen-" + G[i].id, "1", true); }
     store.set("triple-at", G[i].id); store.set("triple-now", G[i].id, true);
   }
   function fit() {                                              // 높이는 지금 보는 폭에 맞춘다
@@ -152,7 +168,7 @@
   function toPanel(i, smooth) {
     if (wide.matches) return;
     fold.scrollTo({ left: i * fold.clientWidth, behavior: smooth && !calm.matches ? "smooth" : "auto" });
-    const top = $(".strip").offsetHeight + $(".mast").offsetHeight; // 탭이 붙어 있는 동안 tabs.offsetTop은 스크롤만큼 늘어나 쓸 수 없다
+    const top = $(".mast").offsetHeight; // 탭이 붙어 있는 동안 tabs.offsetTop은 스크롤만큼 늘어나 쓸 수 없다
     if (scrollY > top) scrollTo({ top: top, behavior: smooth && !calm.matches ? "smooth" : "auto" });
   }
   function layout() {
@@ -177,18 +193,7 @@
   }
 
   /* ============================================================
-     3. 넘어가기: 노란 벽이 잠깐 비친다
-     ============================================================ */
-  function flood(name, href) {
-    const f = el("div", { class: "flood", "aria-hidden": "true" }, [el("p", { text: name })]);
-    document.body.append(f);
-    setTimeout(function () { location.href = href; }, 300);
-    setTimeout(function () { f.remove(); }, 9000);              // 넘어가기를 멈췄을 때 화면이 덮인 채로 남지 않게
-  }
-  addEventListener("pageshow", function (e) { if (e.persisted) document.querySelectorAll(".flood").forEach(function (f) { f.remove(); }); });
-
-  /* ============================================================
-     4. QR 화면
+     3. QR 화면
      ============================================================ */
   const show = $(".show"), img = $(".paper-qr img"), say = $(".show-say");
   let now = null, opener = null, pushed = false, awake = null, job = 0;
@@ -341,18 +346,15 @@
   });
 
   /* ============================================================
-     5. 이어 붙이기
+     4. 이어 붙이기
      ============================================================ */
   document.addEventListener("click", function (e) {
     const q = e.target.closest("[data-qr]");
     if (q) { ask(q.dataset.qr, q); return; }
     const tab = e.target.closest(".tabs a");
     if (tab) { e.preventDefault(); toPanel(Array.prototype.indexOf.call(tabs.children, tab), true); return; }
-    const go = e.target.closest(".go, .feature");
-    if (go && !e.defaultPrevented && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && !calm.matches) {
-      e.preventDefault();
-      flood((go.closest(".row") || go).round.title, go.href);
-    }
+    const go = e.target.closest(".go, .feature-go, .art");
+    if (go) window.HubLeave(e, (go.closest(".row") || go).round, go.href);
   });
   // 회차에 마우스를 올리거나 초점이 가면 크게 걸린 것이 그 회차로 바뀐다
   let hoverT = 0;

@@ -5,7 +5,6 @@
   "use strict";
   var deck = document.querySelector(".deck"), first = document.querySelector(".first"), hold = document.querySelector(".hold");
   var real = [].slice.call(deck.children), marks = [].slice.call(document.querySelectorAll(".index li")), n = real.length;
-  var theme = document.querySelector("meta[name=theme-color]");
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var at = -1, stopped = false, held = {}, timer = 0;
   document.documentElement.classList.add("js");
@@ -29,8 +28,6 @@
     all.forEach(function (s, j) { s.classList.toggle("on", j === k || (j - PAD + n * 2) % n === i); });
     if (i === at) return;
     at = i;
-    ["--a", "--b", "--on", "--t"].forEach(function (v) { first.style.setProperty(v, real[i].style.getPropertyValue(v)); });
-    theme.content = real[i].style.getPropertyValue("--a");
     marks.forEach(function (m, j) { if (j === i) m.setAttribute("aria-current", "true"); else m.removeAttribute("aria-current"); });
   }
   function settle() {
