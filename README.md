@@ -28,6 +28,18 @@ https://triple-main-page.vercel.app/
 | `/?qr=egonuts/on-avoidance` | 그 회차의 QR 화면을 바로 띄운다. 모임에서 화면에 띄워 둘 때 쓴다 |
 | `/?qr=planet` · `/?qr=hub` | 모임 목차 · 이 페이지의 QR |
 
+## 필로소피 데이뉴스
+
+맨 위 띠를 누르면 들어간다. 철학·전시·프로그램·영화 소식을 하루 3~5건, 3초마다 한 장씩 넘겨 보여 준다.
+
+| 주소 | 하는 일 |
+|---|---|
+| `/news/` | 가장 최근 날의 소식과 지난 소식 |
+| `/news/2026-12-25/` | 그날의 소식. 바뀌지 않는 주소라 카톡에는 이 주소를 보낸다 |
+| `/news/2026-12-25/3/` | 세부소식 |
+
+`news/` 안의 날짜 폴더, `index.html`, `latest.json`은 **손으로 고치지 않는다**. 「철학모임 뉴스카드 프로젝트」 폴더의 `도구/site.py`가 매번 새로 쓴다. 디자인과 움직임은 `news/assets/`의 `news.css`·`news.js`.
+
 ## 파일
 
 ```
@@ -37,6 +49,7 @@ assets/hub.css      디자인
 assets/hub.js       목록 그리기 · 폭 넘기기 · QR 화면 · 저장
 assets/qr.js        QR 만들기 (외부 서비스 없음)
 assets/card.js      저장용 QR 카드 1080×1350
+assets/strip.js     맨 위 데이뉴스 띠 (news/latest.json을 읽는다)
 assets/draw.js      회차 그림(여섯 획)과 색 계산
 assets/sync.js      세 목차를 읽어 새 회차 더하기
 assets/logo-*.png   로고 (투명 바탕 한 색 — 화면에서 모임 색으로 물든다)

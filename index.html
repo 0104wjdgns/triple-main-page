@@ -29,6 +29,12 @@
   <link rel="stylesheet" href="assets/hub.css" />
 </head>
 <body>
+  <!-- 필로소피 데이뉴스로 들어가는 띠. 오늘의 제목은 assets/strip.js가 news/latest.json에서 읽어 넣는다 -->
+  <a class="strip" href="news/">
+    <span class="strip-name">필로소피 데이뉴스 <time></time></span>
+    <span class="strip-line"><i class="dot" aria-hidden="true"></i><span class="strip-t">전시, 철학 뉴스, 프로그램, 영화 소식</span></span>
+    <span class="strip-pic" aria-hidden="true"></span>
+  </a>
   <header class="mast">
     <h1>웹 발제문</h1>
     <button class="qr-btn" type="button" data-qr="hub" aria-label="이 페이지의 QR 코드 띄우기"><span>QR</span></button>
@@ -78,5 +84,6 @@
   <script src="assets/card.js" defer></script>
   <script src="assets/sync.js" defer></script>
   <script src="assets/hub.js" defer></script>
+  <script src="assets/strip.js" defer></script>
 </body>
 </html>

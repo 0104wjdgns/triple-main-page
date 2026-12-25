@@ -10,6 +10,7 @@
   --ease-out: cubic-bezier(.2, .7, .2, 1);
   --ease-paper: cubic-bezier(.16, .84, .3, 1);
   /* 첫 폭(에고너츠)의 색. 휴대폰에서는 넘기는 만큼 hub.js가 섞어 바꾼다 */
+  --strip: 100px;                                             /* 데이뉴스 띠의 높이 */
   --sky: #f6f0e6; --ink: #2b2620; --soft: #6a6156; --line: #dcd2c1; --accent: #9a4a28;
 }
 @property --sweep { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
@@ -28,8 +29,25 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .plain { padding: 40px 28px; font-size: 1.14rem; line-height: 2.4; }
 html.is-show { overflow: hidden; }
 
+/* ---------- 필로소피 데이뉴스 띠 ---------- */
+.strip { position: relative; display: grid; grid-template: 14px auto 1fr / minmax(0, 1fr) auto; column-gap: 16px; height: calc(var(--strip) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 0 0 28px; background: #2a2622; color: #f6f0e6; }
+.strip-name { grid-area: 2 / 1; color: #dfcbab; font-size: .88rem; font-weight: 400; }
+.strip-name time { margin-left: 4px; }
+.strip-line { grid-area: 3 / 1; display: flex; align-items: baseline; gap: 11px; min-width: 0; margin-top: 3px; }
+.strip-t { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 1.06rem; font-weight: 500; line-height: 1.45; text-wrap: balance; }
+.strip .dot { --a: #a8321c; --b: #f3bda6; width: 11px; height: 11px; }
+.strip-pic { grid-area: 1 / 2 / -1; position: relative; width: 96px; overflow: hidden; background: #3a342e; }
+.strip-pic > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.strip-pic b { display: grid; place-items: center; font-size: 1.25rem; font-weight: 500; letter-spacing: -.04em; }
+.strip.turn .strip-line, .strip.turn .strip-pic > * { animation: rise .5s var(--ease-out) both; }
+.strip:focus-visible { outline-offset: -4px; outline-color: #dfcbab; }
+@media (hover: hover) {
+  .strip:hover .strip-t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .strip:hover .dot { transform: rotate(180deg) scale(1.5); }
+}
+
 /* ---------- 머리 · 모임 탭 ---------- */
-.mast { display: flex; align-items: center; justify-content: space-between; padding: calc(8px + env(safe-area-inset-top)) 22px 0 28px; }
+.mast { display: flex; align-items: center; justify-content: space-between; padding: 8px 22px 0 28px; }
 .mast h1 { margin: 0; font-size: 1rem; font-weight: 500; }
 
 .tabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 16px; background: var(--sky); }
@@ -60,7 +78,7 @@ html.is-show { overflow: hidden; }
 .panel { min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
 .leaf {
   position: relative; container-type: inline-size; display: flex; flex-direction: column;
-  min-height: calc(100vh - 100px); min-height: calc(100svh - 100px - env(safe-area-inset-top));
+  min-height: calc(100vh - 100px - var(--strip)); min-height: calc(100svh - 100px - var(--strip) - env(safe-area-inset-top));
   padding: 34px max(28px, calc((100% - 620px) / 2)) calc(36px + env(safe-area-inset-bottom));
   background: var(--paper); color: var(--ink); backface-visibility: hidden;
 }
@@ -109,14 +127,19 @@ html.is-show { overflow: hidden; }
 
 /* ---------- 넓은 화면: 세 폭을 나란히 편다 ---------- */
 @media (min-width: 960px) {
-  :root { --side: clamp(24px, 2.6vw, 3.4rem); }                /* 폭 양옆 여백 */
+  :root { --side: clamp(24px, 2.6vw, 3.4rem); --strip: 72px; }  /* 폭 양옆 여백 */
+  .strip { grid-template: 1fr / auto minmax(0, 1fr) auto; align-items: center; column-gap: 28px; padding-left: var(--side); }
+  .strip-name { grid-area: 1 / 1; font-size: 1rem; }
+  .strip-line { grid-area: 1 / 2; margin: 0; }
+  .strip-t { -webkit-line-clamp: 1; font-size: 1.24rem; }
+  .strip-pic { grid-area: 1 / 3; align-self: stretch; width: 148px; }
   html { background: #e6dccb; }
   body { background: none; }
   .tabs { display: none; }
-  .mast { position: absolute; z-index: 6; inset: 0 0 auto; padding: 24px calc(var(--side) - 5px) 0 var(--side); pointer-events: none; }
+  .mast { position: absolute; z-index: 6; inset: var(--strip) 0 auto; padding: 24px calc(var(--side) - 5px) 0 var(--side); pointer-events: none; }
   .mast > * { pointer-events: auto; }
   .mast .qr-btn { --soft: #76545a; --line: #dcc3c1; --accent: #7d2236; --paper: #f2e0dd; }   /* 셋째 폭 위에 놓인다 */
-  .fold { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); align-items: stretch; min-height: 100vh; min-height: 100svh; overflow: visible; perspective: 2400px; perspective-origin: 50% 44vh; }
+  .fold { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); align-items: stretch; min-height: calc(100vh - var(--strip)); min-height: calc(100svh - var(--strip)); overflow: visible; perspective: 2400px; perspective-origin: 50% 44vh; }
   .leaf { height: 100%; min-height: 0; padding: 84px var(--side) 30px; }
   .logo { width: 92px; height: 92px; }
   .name { margin-top: 16px; }
