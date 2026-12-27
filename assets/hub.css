@@ -174,7 +174,7 @@ html.is-show { overflow: hidden; }
 .foot { display: flex; flex-wrap: wrap; column-gap: 24px; padding: 20px var(--side) calc(24px + env(safe-area-inset-bottom)); }
 .foot a { display: flex; align-items: center; min-height: 44px; }
 .mail { display: flex; flex-wrap: wrap; align-items: center; column-gap: .5em; }
-[href^="mailto"] { font-family: "Malgun Gothic", "Apple SD Gothic Neo", Roboto, sans-serif; font-size: 1.05rem; user-select: all; -webkit-user-select: all; }   /* 손글씨로는 0과 1이 o와 l로 읽힌다 */
+[href^="mailto"] { font-family: "Malgun Gothic", "Apple SD Gothic Neo", Roboto, sans-serif; font-size: 1.05rem; background-position: 0 calc(50% + .95em); user-select: all; -webkit-user-select: all; }   /* 손글씨로는 0과 1이 o와 l로 읽힌다 */
 
 @media (max-width: 345px) { :root { --mid: 1.4rem; --small: 1.24rem; } .menu { column-gap: 16px; } }
 
