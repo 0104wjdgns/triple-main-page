@@ -74,13 +74,50 @@ h2 { min-width: 0; text-wrap: balance; }
 @keyframes run { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* ---------- 지난 소식 · 바닥 ---------- */
-.past, .foot { max-width: 760px; margin: 0 auto; padding: 48px var(--side) 0; }
-.past h2 { font-size: var(--big); }
-.past ul, .rest ul { margin-top: 12px; }
-.past a { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 4px 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.past time, .past small { color: var(--soft); font-size: var(--small); }
-.foot { display: flex; gap: 24px; padding-block: 24px calc(24px + env(safe-area-inset-bottom)); }
+.past, .walls, .foot { max-width: 1480px; margin: 0 auto; padding: 48px var(--side) 0; }
+.past h2, .walls h2 { font-size: var(--big); }
+.past h2 small, .walls h2 small { margin-left: .5em; color: var(--soft); font-size: var(--small); }
+.past .wall, .walls .wall { margin-top: 20px; }
+.past .out { margin-top: 36px; }
+.rest ul { margin-top: 12px; }
+.foot { display: flex; flex-wrap: wrap; column-gap: 24px; padding-block: 24px calc(24px + env(safe-area-inset-bottom)); }
 .foot a { display: flex; align-items: center; min-height: 44px; }
+
+/* ---------- 벽: 하루치 포스터를 크고 작게 건다 ----------
+   큰 자리는 하나. a는 왼쪽(첫째), b는 가운데(셋째), c는 오른쪽(다섯째). daynews.py의 wall과 gallery.js가 이 이름을 쓴다 */
+.wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; align-items: center; }
+.wall li { min-width: 0; }
+.wall a { display: block; }
+.wall li:nth-child(even) { width: 86%; justify-self: end; }
+.wall.a > :nth-child(1), .wall.b > :nth-child(3), .wall.c > :nth-child(5) { grid-column: 1 / -1; width: 76%; justify-self: start; }
+.wall.b > :nth-child(3) { justify-self: center; } .wall.c > :nth-child(5) { justify-self: end; }
+.wall .pic { transform: rotate(-.6deg); }
+.wall li:nth-child(even) .pic { transform: rotate(.7deg); }
+.wall li:nth-child(3) .pic::after { transform: scaleX(-1); } .wall li:nth-child(even) .pic::after { transform: scaleY(-1); } .wall li:nth-child(4) .pic::after { transform: scale(-1); }   /* 테두리의 삐뚤함을 이웃과 다르게 */
+.wall .whole img { inset: 9% 8%; width: 84%; height: 82%; object-fit: contain; }
+.name { display: block; margin-top: 12px; line-height: 1.1; text-wrap: balance; }
+.wall .kind { display: block; }
+.wall time, .hint { display: none; }
+.found .wall time { display: block; color: var(--soft); font-size: var(--small); }
+.found .wall + .wall, .walls section + section { margin-top: 56px; }
+
+/* ---------- 갤러리 ---------- */
+.hang-head { position: relative; max-width: 1480px; margin: 0 auto; padding: calc(4px + env(safe-area-inset-top)) var(--side) 20px; }
+.hang-head > :not(.sky) { position: relative; }
+.back { display: inline-flex; align-items: center; min-height: 48px; font-size: var(--small); }
+.hang-head h1 { margin-top: 56px; font-size: clamp(3rem, 14vw, 5.6rem); line-height: 1; }
+.hang-head p { margin-top: 8px; }
+.pick { position: sticky; top: 0; z-index: 2; max-width: 1480px; margin: 0 auto; padding: 4px var(--side); display: flex; flex-wrap: wrap; column-gap: clamp(12px, 3.4vw, 20px); background: var(--paper); font-size: var(--small); }
+.pick[hidden] { display: none; }
+.pick button { min-height: 44px; color: var(--soft); white-space: nowrap; }
+.pick small { font-size: 1.1rem; }
+.pick [aria-pressed="true"] { color: var(--ink); background: var(--under) 0 calc(50% + .62em) / 100% 6px no-repeat; }
+.walls { padding-top: 28px; }
+.sky { position: absolute; inset: 0; pointer-events: none; }
+.planet { position: absolute; overflow: visible; transform: rotate(var(--turn)); animation: turn var(--slow) linear infinite; }
+.planet path { fill: none; stroke: currentColor; stroke-width: var(--sw); stroke-linecap: round; stroke-linejoin: round; }
+@keyframes turn { from { transform: rotate(var(--turn)); } to { transform: rotate(calc(var(--turn) + 360deg)); } }
+.sky.wide { display: none; }
 
 /* ---------- 세부소식 ---------- */
 .story .pic { width: min(72vw, 420px); margin: 16px auto 0; transform: rotate(-.7deg); }
@@ -101,13 +138,34 @@ h2 { min-width: 0; text-wrap: balance; }
 .rest small { color: var(--soft); font-size: var(--small); }
 .story .foot { margin: 0; padding-inline: 0; }
 
-.past a:active span, .rest a:active span, .out:active, .hold:active { color: var(--soft); }
+.wall a:active .name, .rest a:active span, .out:active, .hold:active { color: var(--soft); }
 @media (hover: hover) {
   .index a:hover .thumb { opacity: 1; }
-  .past a:hover span, .rest a:hover span, .top h1 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  /* 메인 페이지처럼, 올리면 그림이 물러나고 한 줄 소개가 나타난다 */
+  .wall .hint { position: absolute; inset: 7% 9%; display: grid; place-content: center; text-align: center; font-size: var(--small); line-height: 1.16; opacity: 0; transition: opacity .3s; }
+  .wall img, .wall .word { transition: opacity .3s; }
+  .wall a:hover :is(img, .word), .wall a:focus-visible :is(img, .word) { opacity: .08; } .wall a:hover .hint, .wall a:focus-visible .hint { opacity: 1; }
+  .pick button:hover { color: var(--ink); }
+  .walls h2 a:hover, .back:hover, .rest a:hover span, .top h1 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 }
 
+/* ---------- 중간 화면의 벽: 큰 포스터 하나와 작은 포스터 넷 ---------- */
+@media (min-width: 640px) {
+  .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 36px; }
+  .wall.a > :nth-child(1), .wall.b > :nth-child(3), .wall.c > :nth-child(5) { grid-area: 1 / 1 / 3 / 3; width: 100%; }
+  .wall.b > :nth-child(3) { grid-column: 2 / 4; } .wall.c > :nth-child(5) { grid-column: 3 / 5; }
+  .wall.a > :nth-child(1) .name, .wall.b > :nth-child(3) .name, .wall.c > :nth-child(5) .name { font-size: var(--big); }
+  .sky.narrow { display: none; } .sky.wide { display: block; }
+}
 /* ---------- 넓은 화면 ---------- */
+@media (min-width: 1120px) {
+  .wall { gap: clamp(32px, 3.4vw, 60px); }
+  .wall.a { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr) minmax(0, .8fr); }
+  .wall.b { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, .8fr) minmax(0, 1fr); }
+  .wall.c { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.65fr); }
+  .wall.wall > :nth-child(n) { grid-area: auto; width: 100%; }
+  .found .wall + .wall, .walls section + section { margin-top: 88px; }
+}
 @media (min-width: 900px) {
   :root { --side: clamp(36px, 3.4vw, 64px); }
   .top { min-height: 72px; }
