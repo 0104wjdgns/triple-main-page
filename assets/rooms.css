@@ -29,7 +29,9 @@
 .g:last-child { padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
 .g h2 { min-width: 0; margin-bottom: 8px; font-size: clamp(2.6rem, 11vw, 3.2rem); line-height: 1; }
 .g-line { text-wrap: pretty; }
-.g-home { display: inline-flex; align-items: center; min-height: 44px; }
+.g-links { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.g-links a, .wall-mail a { display: inline-flex; align-items: center; min-height: 44px; }
+.wall-mail { margin-top: 8px; line-height: 1.1; }
 .works { --work: min(12rem, calc((100vw - 2 * var(--side) - 18px) / 2)); display: flex; flex-wrap: wrap; gap: 20px 18px; margin-top: 12px; }
 .works small { display: block; padding: 6px 4px 0; }
 
@@ -57,7 +59,6 @@
   .g + .g { padding-top: 72px; }
   .g:last-child { padding-bottom: 96px; }
   .g h2 { font-size: clamp(3rem, 4.6vw, 4.4rem); }
-  .g-home { justify-self: start; }
   .works { --work: clamp(11rem, 13vw, 15rem); gap: 28px 26px; margin-top: 20px; }
 }
 @media (min-width: 1100px) and (max-width: 1240px) { .room { grid-template-columns: minmax(0, 27fr) minmax(0, 73fr); } .wall h1 { font-size: 3.6rem; } }

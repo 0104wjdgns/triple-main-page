@@ -106,7 +106,8 @@
         el("h2", { id: g.id + "-name", text: g.name }),
         el("p", { class: "hall-act" }, [
           el("a", { href: g.home, "aria-label": g.name + " 첫 화면", text: "첫 화면" }),
-          qrBtn(g.id, g.name + " 목차 QR 코드 띄우기", "목차")
+          qrBtn(g.id, g.name + " 목차 QR 코드 띄우기", "목차"),
+          g.club && el("a", { href: g.club, target: "_blank", rel: "noopener", "aria-label": g.name + " " + g.clubName + " (새 창)", text: g.clubName })
         ]),
         g.move
       ]),

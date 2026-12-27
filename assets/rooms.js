@@ -86,7 +86,10 @@
         el("h2", { id: g.id, text: g.name }),
         el("p", { class: "g-line", text: g.lede }),
         g.more && el("p", { class: "g-line", text: g.more }),
-        el("a", { class: "g-home link", href: g.home, text: g.name + " 첫 화면" }),
+        el("p", { class: "g-links" }, [
+          el("a", { class: "link", href: g.home, text: "발제문 첫 화면", "aria-label": g.name + " 발제문 첫 화면" }),
+          g.club && el("a", { class: "link", href: g.club, target: "_blank", rel: "noopener", text: g.clubName + "에서 보기", "aria-label": g.name + " " + g.clubName + " (새 창)" })
+        ]),
         el("ul", { class: "works" }, g.rounds.map(function (r) {
           const p = D.paint(r, g);
           return D.dress(el("li", { class: "work" }, [door(g, r, { class: "cover" + (r.title.length > 14 ? " long" : "") }, [D.poster(idOf(g, r), p.line, [

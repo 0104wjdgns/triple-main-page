@@ -4,6 +4,7 @@
      그림·핵심 질문은 그 회차 폴더의 round.json에서 읽는다.
    - round.json이 없는 회차거나 직접 다듬고 싶을 때만 여기에 적는다. 여기 적은 값이 먼저다.
    - tone    그 모임의 선 색 (yellow · blue · green · pink · orange. 색은 draw.js의 C)
+   - club    모임이 사람을 만나는 곳의 주소, clubName 그 이름 (소모임 앱 · 재단 홈페이지). home은 발제문 목차다
    - more    모임 소개(about/)에만 덧붙이는 글. 없으면 lede만 보인다
    - path    모임 주소(home) 뒤의 경로        date  YYYY.MM.DD (날을 모르면 YYYY.MM)
      core    표지 핵심 질문 줄들              note  그림 이름
@@ -34,6 +35,7 @@ window.HUB_GROUPS = [
     name: "에고너츠",
     tab: "에고너츠",
     home: "https://egonuts-stack-app.vercel.app/",
+    club: "https://www.somoim.co.kr/629b3d93-335b-4ca0-bf35-6e3de4a153261", clubName: "소모임",
     logo: "assets/logo-egonuts.png",
     lede: "주제 하나, 여섯 개의 질문. 나를 들여다보는 발제문 모음이에요.",
     rounds: [
@@ -123,6 +125,7 @@ window.HUB_GROUPS = [
     name: "철학의 별",
     tab: "철학의 별",
     home: "https://planet-of-philosophy-kr.vercel.app/",
+    club: "https://www.somoim.co.kr/89173784-a4cd-11ee-92bf-0a10275b7c431", clubName: "소모임",
     logo: "assets/logo-planet.png",
     lede: "주제 하나, 여섯 개의 질문. 서로의 철학을 나누는 발제문 모음이에요.",
     rounds: [
@@ -160,6 +163,7 @@ window.HUB_GROUPS = [
     name: "타우마제인 리더스클럽",
     tab: "리더스클럽",
     home: "https://thaumazein-readersclub.vercel.app/",
+    club: "https://thaumazein.kr/readers-club/", clubName: "홈페이지",
     logo: "assets/logo-readers.png",
     lede: "달마다 주제 하나. 함께 읽고 이야기하는 발제문 모음이에요.",
     more: "(재)타우마제인 인문철학재단의 모임이에요.",

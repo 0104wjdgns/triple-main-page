@@ -129,11 +129,12 @@ html.is-show { overflow: hidden; }
 /* ---------- 세 모임: 모임마다 한 줄 ---------- */
 .hall { position: relative; padding: 20px 0 16px; }
 .hall > .sky { display: none; }
-.hall-head { position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 0 var(--side); }
-.logo { display: block; width: 48px; height: 48px; background: currentColor; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+.hall-head { position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; padding: 0 var(--side); }
+.hall-head .logo { grid-row: 1 / 3; }
+.logo { display: block; width: 60px; height: 60px; background: currentColor; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
 .hall .logo { color: var(--p-line); }
 .hall h2 { min-width: 0; font-size: var(--big); line-height: .92; }
-.hall-act { display: flex; align-items: center; column-gap: 12px; font-size: var(--small); }
+.hall-act { grid-column: 2; display: flex; align-items: center; column-gap: 16px; font-size: var(--small); }
 .hall-act a { display: flex; align-items: center; min-height: 44px; }
 .hall-act .qr-btn { margin-right: -4px; }
 .hall-move { display: none; }
@@ -172,6 +173,7 @@ html.is-show { overflow: hidden; }
 
 .foot { display: flex; flex-wrap: wrap; column-gap: 24px; padding: 20px var(--side) calc(24px + env(safe-area-inset-bottom)); }
 .foot a { display: flex; align-items: center; min-height: 44px; }
+.mail { display: flex; flex-wrap: wrap; align-items: center; column-gap: .4em; }
 
 @media (max-width: 345px) { :root { --mid: 1.4rem; --small: 1.24rem; } .menu { column-gap: 16px; } }
 
@@ -227,7 +229,7 @@ html.is-show { overflow: hidden; }
   .hall-move button { min-height: 36px; }
   .hall-move button:disabled { opacity: .5; cursor: default; background: none; }
   .row { gap: clamp(20px, 2.1vw, 40px); margin: 0; padding: 8px var(--side) 0 8px; scroll-padding: 0 8px; }
-  .foot { padding-block: 24px 28px; }
+  .foot { padding-block: 24px 28px; } .mail { margin-left: auto; }
 }
 @media (min-width: 110em) { html { font-size: 118%; } }
 @media (min-width: 62.5em) and (max-width: 73.75em) { .soon span, .news .planet:is(:nth-child(3), :nth-child(4), :nth-child(9)), #planet .planet:first-child, #readers .planet { display: none; } }
